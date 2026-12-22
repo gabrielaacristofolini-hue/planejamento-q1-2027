@@ -54,16 +54,82 @@
         </table>
       </div>
 
-      <ul class="rules" id="rules"></ul>
-
       <ol class="notes" id="notes"></ol>
     </section>
 
-    <noscript><p>Ative o JavaScript para ver as metas.</p></noscript>
+    <section class="section" aria-labelledby="retorno-titulo">
+      <h2 id="retorno-titulo">Como o investimento volta</h2>
+
+      <ol class="flow">
+        <li><strong data-queda-pct>60%</strong><span>Ganho na queda: receita do próprio funil de compra (quiz e P1)</span></li>
+        <li><strong data-automacao-pct>+10%</strong><span>Automação: e-mails do primeiro dia</span></li>
+        <li class="flow-goal"><strong data-dia-pct>70%</strong><span>Meta de retorno no dia</span></li>
+        <li><strong data-resto-pct>30%</strong><span>Vem dos e-mails nos dias seguintes. O que passar disso é lucro</span></li>
+      </ol>
+
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Retorno do investimento por operação">
+        <table class="goals">
+          <thead>
+            <tr>
+              <th scope="col">Operação</th>
+              <th scope="col" class="num">Investimento meta</th>
+              <th scope="col" class="num">Volta no dia (<span data-dia-pct>70%</span>)</th>
+              <th scope="col" class="num">Falta recuperar (<span data-resto-pct>30%</span>)</th>
+              <th scope="col" class="num">E-mail por lead único</th>
+            </tr>
+          </thead>
+          <tbody id="return-body"></tbody>
+          <tfoot id="return-foot"></tfoot>
+        </table>
+      </div>
+      <p class="hint">E-mail por lead único é quanto cada lead novo precisa gerar, depois do primeiro dia, para a operação empatar.</p>
+    </section>
+
+    <section class="section" aria-labelledby="progressao-titulo">
+      <h2 id="progressao-titulo">Cenários e progressão</h2>
+      <p class="intro">Proposta inicial: a verba começa menor em janeiro e cresce conforme cada operação bate o retorno do dia e os leads únicos.</p>
+
+      <div class="scenarios" id="scenarios" role="group" aria-label="Cenário de investimento"></div>
+
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento por mês e operação">
+        <table class="goals">
+          <thead id="ramp-head"></thead>
+          <tbody id="ramp-body"></tbody>
+          <tfoot id="ramp-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="operacoes-titulo">
+      <h2 id="operacoes-titulo">Plano por operação</h2>
+      <div class="ops" id="ops"></div>
+    </section>
+
+    <section class="section" aria-labelledby="decisoes-titulo">
+      <h2 id="decisoes-titulo">Quando subir ou segurar a verba</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Regras de decisão">
+        <table class="goals text">
+          <thead><tr><th scope="col">Sinal</th><th scope="col">O que significa</th><th scope="col">O que fazer</th></tr></thead>
+          <tbody id="decisions-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="frentes-titulo">
+      <h2 id="frentes-titulo">O que precisa ser resolvido</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Frentes e dependências">
+        <table class="goals text">
+          <thead><tr><th scope="col">Frente</th><th scope="col">Depende de</th><th scope="col">Prazo proposto</th></tr></thead>
+          <tbody id="fronts-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <noscript><p>Ative o JavaScript para ver o planejamento.</p></noscript>
   </main>
 
   <footer class="footer">
-    <div class="wrap">Atualizado em <time datetime="2026-12-18">18 dez 2026</time></div>
+    <div class="wrap">Atualizado em <time datetime="2026-12-22">22 dez 2026</time></div>
   </footer>
 </body>
 </html>

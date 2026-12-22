@@ -16,6 +16,6 @@ favicon.ico             favicon padrão (16, 32 e 48 px)
 .nojekyll               publica os arquivos como estão, sem Jekyll
 ```
 
-## Atualizar metas
+## Atualizar o planejamento
 
-Edite `assets/js/data.js`. Piso de investimento, leads únicos, custo por lead único, médias diárias, totais e distribuição são calculados a partir desses valores.
+Edite `assets/js/data.js`. Metas, retorno esperado, cenários, progressão mensal, plano por operação e pendências saem desse arquivo; totais e médias são calculados.

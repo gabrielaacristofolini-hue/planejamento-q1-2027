@@ -45,7 +45,8 @@ h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; line-height
 .accent-bar { height: 6px; background: var(--verde); }
 
 /* ---------- Metas ---------- */
-.section { padding: 48px 0; }
+.section { padding: 48px 0 0; }
+.section:last-of-type { padding-bottom: 56px; }
 
 h2 { margin: 0 0 20px; font-size: 1.75rem; font-weight: 700; letter-spacing: -.03em; }
 
@@ -85,13 +86,43 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .c-laranja { background: var(--laranja); }
 .c-grafite { background: var(--grafite); }
 
-/* ---------- Regras e notas ---------- */
-.rules { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--suave); }
-.rules li { padding-left: 12px; border-left: 3px solid var(--verde); }
-.rules strong { color: var(--grafite); font-weight: 600; }
+/* ---------- Notas ---------- */
 
 .notes { margin: 20px 0 0; padding-left: 20px; font-size: 13px; color: var(--suave); }
 .notes:empty { display: none; }
+
+.cell-sub, .th-sub { display: block; font-size: 13px; font-weight: 400; color: var(--suave); }
+.th-sub { font-family: var(--fonte); letter-spacing: 0; text-transform: none; }
+.goals td { font-variant-numeric: tabular-nums; }
+.goals.text tbody th { width: 38%; white-space: normal; }
+.goals.text td { width: 31%; }
+.intro { max-width: 65ch; margin: -8px 0 20px; color: var(--suave); }
+.hint { margin: 16px 0 0; font-size: 13px; color: var(--suave); }
+
+/* ---------- Retorno ---------- */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 0 0 28px; padding: 0; list-style: none; }
+.flow li { padding-top: 14px; border-top: 3px solid var(--linha); }
+.flow .flow-goal { border-color: var(--verde); }
+.flow strong { display: block; font-size: 2rem; line-height: 1; letter-spacing: -.04em; }
+.flow span { display: block; margin-top: 8px; font-size: 14px; line-height: 1.4; color: var(--suave); }
+
+/* ---------- Cenários ---------- */
+.scenarios { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.scenarios button {
+  padding: 8px 16px; border: 1px solid #c9c9c9; border-radius: 999px;
+  font: 600 14px/1.3 var(--fonte); color: var(--grafite); background: var(--branco); cursor: pointer;
+}
+.scenarios button:hover { border-color: var(--grafite); }
+.scenarios button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); }
+
+/* ---------- Plano por operação ---------- */
+.ops { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.op-card { padding: 22px 24px; background: var(--branco); border: 1px solid var(--linha); border-radius: 12px; }
+.op-card-name { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--suave); }
+.op-card h3 { margin: 0 0 8px; font-size: 1.125rem; line-height: 1.25; letter-spacing: -.015em; }
+.op-card p:not(.op-card-name) { margin: 0 0 12px; color: var(--suave); }
+.op-card ul { margin: 0; padding-left: 18px; }
+.op-card li + li { margin-top: 6px; }
 
 /* ---------- Rodapé ---------- */
 .footer { border-top: 1px solid var(--linha); }
@@ -100,4 +131,7 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
   .meta-strip { margin-bottom: 28px; }
+  .flow { grid-template-columns: repeat(2, 1fr); }
+  .ops { grid-template-columns: 1fr; }
+  .goals.text { min-width: 640px; }
 }
