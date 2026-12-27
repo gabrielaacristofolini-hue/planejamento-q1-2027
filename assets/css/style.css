@@ -1,4 +1,4 @@
-/* Cores, tipografia e composição seguem o brand guidebook: título e explicação à esquerda, conteúdo à direita. */
+/* Cores, tipografia e composição seguem o brand guidebook. */
 :root {
   --verde: #6ee870;
   --laranja: #eb542f;
@@ -29,7 +29,7 @@ body {
 
 p { margin: 0; }
 h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -.02em; }
-.wrap { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
 
 :focus-visible { outline: 2px solid var(--roxo); outline-offset: 2px; }
 
@@ -51,13 +51,13 @@ h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 700; line-hei
 .menu a:hover, .menu a[aria-current] { border-color: var(--grafite); }
 
 /* ---------- Seções ---------- */
-.section { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 56px; padding: 64px 0; }
+.section { padding: 64px 0; }
 .section + .section { border-top: 1px solid var(--linha); }
 
-.side { align-self: start; }
-.side h2 { margin-bottom: 18px; font-size: 2.125rem; font-weight: 700; line-height: 1; letter-spacing: -.05em; }
+.side { max-width: 80ch; margin-bottom: 32px; }
+.side h2 { margin-bottom: 14px; font-size: 2.5rem; font-weight: 700; line-height: 1; letter-spacing: -.05em; }
 .side p { color: var(--suave); }
-.side p + p { margin-top: 12px; }
+.side p + p { margin-top: 8px; }
 .side strong { color: var(--grafite); font-weight: 600; }
 
 .subhead { margin: 44px 0 12px; font-size: 1.25rem; }
@@ -193,17 +193,13 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .footer { color: #b5b5b5; background: var(--grafite); }
 .footer .wrap { padding-top: 22px; padding-bottom: 22px; font-family: var(--mono); font-size: 12px; }
 
-@media (max-width: 1400px) {
-  .section { grid-template-columns: 240px minmax(0, 1fr); gap: 40px; }
+@media (max-width: 1100px) {
   .goals th, .goals td { padding-left: 10px; padding-right: 10px; }
 }
 
-@media (max-width: 1100px) {
-  .section { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 48px 0; }
-  .side { max-width: 70ch; }
-}
-
 @media (max-width: 720px) {
+  .section { padding: 48px 0; }
+  .side h2 { font-size: 2rem; }
   .wrap { padding: 0 16px; }
   .meta-strip { margin-bottom: 32px; }
   .ops, .steps { grid-template-columns: minmax(0, 1fr); }
