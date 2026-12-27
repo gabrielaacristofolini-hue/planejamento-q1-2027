@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=2">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
 
-  <script src="assets/js/data.js?v=2" defer></script>
-  <script src="assets/js/app.js?v=2" defer></script>
+  <script src="assets/js/data.js?v=6" defer></script>
+  <script src="assets/js/app.js?v=6" defer></script>
 </head>
 <body>
   <header class="hero">
@@ -26,102 +26,233 @@
       <div class="meta-strip" aria-hidden="true">
         <span>Planejamento estratégico</span>
         <span>Aquisição CC</span>
+        <span>2027</span>
       </div>
       <h1>Planejamento Q1 2027</h1>
-      <p class="lede">01 jan – 31 mar 2027 · <span data-periodo-dias>90</span> dias</p>
+      <p class="lede">01 jan – 31 mar 2027 · <span data-periodo-dias>90</span> dias · 4 operações</p>
     </div>
-    <div class="accent-bar" aria-hidden="true"></div>
   </header>
 
+  <nav class="menu" aria-label="Seções">
+    <div class="wrap">
+      <a href="#resumo">Resumo</a>
+      <a href="#metas">Metas</a>
+      <a href="#retorno">Retorno</a>
+      <a href="#cenarios">Cenários</a>
+      <a href="#progressao">Progressão</a>
+      <a href="#kpis">KPIs</a>
+      <a href="#canais">Display e DGEN</a>
+      <a href="#unicos">Leads únicos</a>
+      <a href="#operacoes">Operações</a>
+      <a href="#pendencias">Pendências</a>
+    </div>
+  </nav>
+
   <main class="wrap">
-    <section class="section" aria-labelledby="metas-titulo">
-      <h2 id="metas-titulo">Metas</h2>
-
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela de metas por operação">
-        <table class="goals">
-          <thead>
-            <tr>
-              <th scope="col">Operação</th>
-              <th scope="col" class="num">Investimento meta</th>
-              <th scope="col" class="num">Investimento mínimo (<span data-piso-pct>60%</span>)</th>
-              <th scope="col" class="num">CPL meta</th>
-              <th scope="col" class="num">Leads no trimestre</th>
-              <th scope="col" class="num">Leads únicos (<span data-unicos-pct>80%</span>)</th>
-            </tr>
-          </thead>
-          <tbody id="goals-body"></tbody>
-          <tfoot id="goals-foot"></tfoot>
-        </table>
+    <section class="section" id="resumo" aria-labelledby="resumo-titulo">
+      <div class="side">
+        <h2 id="resumo-titulo">O plano em resumo</h2>
+        <p>O objetivo do trimestre é fazer a base crescer: atingir a meta de investimento comprando lead novo, com custo estável.</p>
       </div>
-
-      <ol class="notes" id="notes"></ol>
-    </section>
-
-    <section class="section" aria-labelledby="retorno-titulo">
-      <h2 id="retorno-titulo">Como o investimento volta</h2>
-
-      <ol class="flow">
-        <li><strong data-queda-pct>60%</strong><span>Ganho na queda: receita do próprio funil de compra (quiz e P1)</span></li>
-        <li><strong data-automacao-pct>+10%</strong><span>Automação: e-mails do primeiro dia</span></li>
-        <li class="flow-goal"><strong data-dia-pct>70%</strong><span>Meta de retorno no dia</span></li>
-        <li><strong data-resto-pct>30%</strong><span>Vem dos e-mails nos dias seguintes. O que passar disso é lucro</span></li>
-      </ol>
-
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Retorno do investimento por operação">
-        <table class="goals">
-          <thead>
-            <tr>
-              <th scope="col">Operação</th>
-              <th scope="col" class="num">Investimento meta</th>
-              <th scope="col" class="num">Volta no dia (<span data-dia-pct>70%</span>)</th>
-              <th scope="col" class="num">Falta recuperar (<span data-resto-pct>30%</span>)</th>
-              <th scope="col" class="num">E-mail por lead único</th>
-            </tr>
-          </thead>
-          <tbody id="return-body"></tbody>
-          <tfoot id="return-foot"></tfoot>
-        </table>
-      </div>
-      <p class="hint">E-mail por lead único é quanto cada lead novo precisa gerar, depois do primeiro dia, para a operação empatar.</p>
-    </section>
-
-    <section class="section" aria-labelledby="progressao-titulo">
-      <h2 id="progressao-titulo">Cenários e progressão</h2>
-      <p class="intro">Proposta inicial: a verba começa menor em janeiro e cresce conforme cada operação bate o retorno do dia e os leads únicos.</p>
-
-      <div class="scenarios" id="scenarios" role="group" aria-label="Cenário de investimento"></div>
-
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento por mês e operação">
-        <table class="goals">
-          <thead id="ramp-head"></thead>
-          <tbody id="ramp-body"></tbody>
-          <tfoot id="ramp-foot"></tfoot>
-        </table>
+      <div class="content">
+        <ol class="points">
+          <li><h3>Escalar por semana, em três cenários</h3><p>Cada operação parte de um gasto inicial igual nos três cenários e sobe em degraus. O cenário define o tamanho do degrau e onde a verba para: entre o mínimo de <strong data-minimo></strong> e a meta de <strong data-investimento></strong>.</p></li>
+          <li><h3>Manter o CPL na meta em todos eles</h3><p>O CPL é o que controlamos na compra. Se ele sai da meta, a verba não sobe, mesmo com retorno bom.</p></li>
+          <li><h3>Aceitar que o retorno oscila</h3><p>O ganho na queda e o funil inicial dependem também de monetização e e-mail. Eles decidem o cenário, com tolerância até <span data-tolerancia-pct>70%</span>.</p></li>
+          <li><h3>Abrir DGEN para ganhar volume</h3><p>Gmail e Shorts entram ao lado do display. Podem ter ROAS pior, desde que o custo por conversão seja baixo o suficiente para compensar.</p></li>
+          <li><h3>Proteger a taxa de leads únicos</h3><p>Lead repetido gasta verba e não aumenta a base. A meta é <span data-unicos-pct>80%</span> de únicos, medida todo dia.</p></li>
+        </ol>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="operacoes-titulo">
-      <h2 id="operacoes-titulo">Plano por operação</h2>
-      <div class="ops" id="ops"></div>
-    </section>
-
-    <section class="section" aria-labelledby="decisoes-titulo">
-      <h2 id="decisoes-titulo">Quando subir ou segurar a verba</h2>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Regras de decisão">
-        <table class="goals text">
-          <thead><tr><th scope="col">Sinal</th><th scope="col">O que significa</th><th scope="col">O que fazer</th></tr></thead>
-          <tbody id="decisions-body"></tbody>
-        </table>
+    <section class="section" id="metas" aria-labelledby="metas-titulo">
+      <div class="side">
+        <h2 id="metas-titulo">Metas</h2>
+        <p>São as metas recebidas para o trimestre. O mínimo aceitável é <span data-piso-pct>60%</span> do investimento de cada operação.</p>
+        <p>Os leads únicos são <span data-unicos-pct>80%</span> dos leads comprados.</p>
+      </div>
+      <div class="content">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela de metas por operação">
+          <table class="goals">
+            <thead>
+              <tr>
+                <th scope="col">Operação</th>
+                <th scope="col" class="num">Investimento meta</th>
+                <th scope="col" class="num">Investimento mínimo</th>
+                <th scope="col" class="num">CPL meta</th>
+                <th scope="col" class="num">Leads comprados</th>
+                <th scope="col" class="num">Leads únicos</th>
+              </tr>
+            </thead>
+            <tbody id="goals-body"></tbody>
+            <tfoot id="goals-foot"></tfoot>
+          </table>
+        </div>
+        <ol class="notes" id="notes"></ol>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="frentes-titulo">
-      <h2 id="frentes-titulo">O que precisa ser resolvido</h2>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Frentes e dependências">
-        <table class="goals text">
-          <thead><tr><th scope="col">Frente</th><th scope="col">Depende de</th><th scope="col">Prazo proposto</th></tr></thead>
-          <tbody id="fronts-body"></tbody>
-        </table>
+    <section class="section" id="retorno" aria-labelledby="retorno-titulo">
+      <div class="side">
+        <h2 id="retorno-titulo">Como o dinheiro volta</h2>
+        <p>A operação paga pelo lead hoje e recupera em três etapas. As duas primeiras acontecem no mesmo dia e formam o <strong>funil inicial</strong>.</p>
+        <p>O lucro vem da terceira: os e-mails enviados ao lead nas semanas e meses seguintes.</p>
+      </div>
+      <div class="content">
+        <div class="flow">
+          <div><b>60%</b><h3>Ganho na queda</h3><p>Receita do próprio funil de compra: quiz e P1. É o ROAS da compra, sem retenção.</p></div>
+          <div><b>+10%</b><h3>Automação do dia</h3><p>Receita dos primeiros e-mails, enviados no mesmo dia da compra.</p></div>
+          <div class="on"><b>70%</b><h3>Funil inicial</h3><p>Soma das duas. É o limite de tolerância: a operação aceita perder até 30% no começo.</p></div>
+          <div><b>30%</b><h3>E-mails seguintes</h3><p>O que falta para empatar. Tudo o que passar disso é lucro.</p></div>
+        </div>
+        <h3 class="subhead">Quanto cada lead único precisa render em e-mails para empatar</h3>
+        <p class="intro">É o valor que falta recuperar depois do primeiro dia, dividido pelos leads únicos. Quanto pior o funil inicial, mais a retenção precisa entregar.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Receita de e-mail por lead único para empatar">
+          <table class="goals"><thead id="email-head"></thead><tbody id="email-body"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cenarios" aria-labelledby="cenarios-titulo">
+      <div class="side">
+        <h2 id="cenarios-titulo">Cenários</h2>
+        <p>O CPL fica na meta nos três. O que muda é o retorno, que não controlamos na compra, e com ele o quanto dá para investir.</p>
+        <p>Cada operação pode estar em um cenário diferente. A leitura é semanal, pela média de 7 dias do funil inicial.</p>
+      </div>
+      <div class="content">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Comparação dos cenários">
+          <table class="goals compare"><thead id="scenario-head"></thead><tbody id="scenario-body"></tbody></table>
+        </div>
+        <p class="hint">O mínimo de 60%, a meta de 100% e a tolerância de 70% são regras recebidas. O cenário Base em 80%, os retornos de cada cenário e o tamanho dos degraus são propostas para validar.</p>
+      </div>
+    </section>
+
+    <section class="section" id="progressao" aria-labelledby="progressao-titulo">
+      <div class="side">
+        <h2 id="progressao-titulo">Progressão da verba</h2>
+        <p>Os três cenários partem do mesmo gasto na primeira semana de janeiro, que costuma ser mais lenta.</p>
+        <p>A cada semana a verba diária sobe um degrau, até chegar ao <strong>volume cheio</strong>: o valor por dia que faz o trimestre fechar na verba do cenário. Dali em diante, ela se mantém.</p>
+        <p>Escolha o cenário para atualizar o gráfico e as duas tabelas.</p>
+      </div>
+      <div class="content">
+        <div class="scenarios" id="scenarios" role="group" aria-label="Cenário de investimento"></div>
+        <h3 class="subhead first">Verba por dia, somando as quatro operações</h3>
+        <div class="chart" id="ramp-chart"></div>
+
+        <h3 class="subhead">Por mês · cenário <span data-cenario></span></h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento por mês e operação">
+          <table class="goals"><thead id="ramp-head"></thead><tbody id="ramp-body"></tbody><tfoot id="ramp-foot"></tfoot></table>
+        </div>
+
+        <h3 class="subhead">Por semana · cenário <span data-cenario></span></h3>
+        <p class="intro">Verba diária de cada semana, pela data em que ela começa. Serve para conferir se a operação está no ritmo.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Verba diária por semana e operação">
+          <table class="goals weeks"><thead id="week-head"></thead><tbody id="week-body"></tbody><tfoot id="week-foot"></tfoot></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="kpis" aria-labelledby="kpis-titulo">
+      <div class="side">
+        <h2 id="kpis-titulo">KPIs e decisão de verba</h2>
+        <p>Separar o que controlamos do que oscila evita o erro mais caro: mexer em campanha boa porque o retorno caiu por outro motivo.</p>
+      </div>
+      <div class="content">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="KPIs">
+          <table class="goals text">
+            <thead><tr><th scope="col">KPI</th><th scope="col">O que mede</th><th scope="col">Quem controla</th><th scope="col">Referência</th></tr></thead>
+            <tbody id="kpis-body"></tbody>
+          </table>
+        </div>
+        <h3 class="subhead">Subir ou segurar?</h3>
+        <p class="intro">Conferir na ordem e parar na primeira situação que se aplicar. Só a última libera aumento normal de verba.</p>
+        <ol class="points decisions" id="decisions"></ol>
+        <p class="hint">A faixa de 10% que define o CPL estável é proposta para validar.</p>
+      </div>
+    </section>
+
+    <section class="section" id="canais" aria-labelledby="canais-titulo">
+      <div class="side">
+        <h2 id="canais-titulo">Display e DGEN</h2>
+        <p>Hoje a compra se apoia no display, que é mais estável. A DGEN (geração de demanda) compra em Gmail e Shorts e abre volume novo, mas oscila mais.</p>
+        <p>A conta principal fica só com campanhas estáveis. Os testes rodam em outras contas.</p>
+      </div>
+      <div class="content">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Canais de compra">
+          <table class="goals text">
+            <thead><tr><th scope="col">Canal</th><th scope="col">Papel</th><th scope="col">Como rodar</th></tr></thead>
+            <tbody id="channels-body"></tbody>
+          </table>
+        </div>
+        <h3 class="subhead">Até quanto pagar por lead em DGEN</h3>
+        <p class="intro">Se a DGEN tem retorno pior, o lead precisa ser mais barato. A tabela mostra o CPL em que a perda inicial por lead fica igual à do display na meta. Abaixo dele, a DGEN compensa.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="CPL máximo em DGEN">
+          <table class="goals"><thead id="dgen-head"></thead><tbody id="dgen-body"></tbody></table>
+        </div>
+        <div class="box">
+          <h3>Como ler</h3>
+          <p>Nos EUA, um lead de R$ 7,75 com 70% de volta deixa R$ 2,33 para recuperar. Se a DGEN voltar só 50%, o lead pode custar até R$ 4,65 para deixar os mesmos R$ 2,33. A conta supõe a mesma taxa de únicos nos dois canais.</p>
+          <p>Lead barato não resolve tudo: a DGEN também puxa a média para baixo. Com 20% da verba em DGEN voltando 50%, o display precisa voltar 75% para a operação fechar em 70%.</p>
+        </div>
+        <h3 class="subhead">Como a DGEN entra</h3>
+        <div class="steps" id="dgen-steps"></div>
+        <p class="hint">As fatias por mês são propostas para validar.</p>
+      </div>
+    </section>
+
+    <section class="section" id="unicos" aria-labelledby="unicos-titulo">
+      <div class="side">
+        <h2 id="unicos-titulo">Leads únicos</h2>
+        <p>Lead único é quem ainda não estava na base. É ele que faz a base crescer e gera receita nova nos e-mails.</p>
+        <p>Por isso o CPL sozinho engana: um lead barato e repetido custa mais caro do que parece.</p>
+      </div>
+      <div class="content">
+        <h3 class="subhead first">O que acompanhar todo dia</h3>
+        <p class="intro">Por operação, por campanha e por canal. A média geral esconde a campanha que está repetindo lead.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Medidas de leads únicos">
+          <table class="goals text">
+            <thead><tr><th scope="col">Medida</th><th scope="col">Conta</th><th scope="col">Quando agir</th></tr></thead>
+            <tbody id="track-body"></tbody>
+          </table>
+        </div>
+        <p class="hint">Os limites de 3 dias e de 10% são propostas para validar.</p>
+        <h3 class="subhead">Quanto custa cair de 80%</h3>
+        <p class="intro">Custo real de cada lead novo, com o CPL na meta. Na Alemanha, que está perto de 50%, o lead novo custa o dobro do CPL.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Custo por lead único conforme a taxa de únicos">
+          <table class="goals"><thead id="unique-head"></thead><tbody id="unique-body"></tbody></table>
+        </div>
+        <h3 class="subhead">Como manter a taxa</h3>
+        <p class="intro">Cada causa tem uma correção diferente, e nem todas dependem da compra.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Causas de duplicado e correções">
+          <table class="goals text keep">
+            <thead><tr><th scope="col">Causa provável</th><th scope="col">O que fazer</th><th scope="col">Depende de</th></tr></thead>
+            <tbody id="keep-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="operacoes" aria-labelledby="operacoes-titulo">
+      <div class="side">
+        <h2 id="operacoes-titulo">Plano por operação</h2>
+        <p>Cada operação tem um problema diferente para resolver antes de escalar.</p>
+        <p>No fim de cada quadro está o volume cheio: a verba por dia a que ela precisa chegar em cada cenário.</p>
+      </div>
+      <div class="content"><div class="ops" id="ops"></div></div>
+    </section>
+
+    <section class="section" id="pendencias" aria-labelledby="frentes-titulo">
+      <div class="side">
+        <h2 id="frentes-titulo">O que precisa ser resolvido</h2>
+        <p>São os impeditivos que não se resolvem só dentro das campanhas. Os prazos são propostas.</p>
+      </div>
+      <div class="content">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Frentes e dependências">
+          <table class="goals text fronts">
+            <thead><tr><th scope="col">Frente</th><th scope="col">Por que importa</th><th scope="col">Depende de</th><th scope="col">Prazo</th></tr></thead>
+            <tbody id="fronts-body"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -129,7 +260,7 @@
   </main>
 
   <footer class="footer">
-    <div class="wrap">Atualizado em <time datetime="2026-12-22">22 dez 2026</time></div>
+    <div class="wrap">Atualizado em <time datetime="2026-12-27">27 dez 2026</time></div>
   </footer>
 </body>
 </html>

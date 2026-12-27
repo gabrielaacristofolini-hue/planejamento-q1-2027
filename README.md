@@ -18,4 +18,6 @@ favicon.ico             favicon padrão (16, 32 e 48 px)
 
 ## Atualizar o planejamento
 
-Edite `assets/js/data.js`. Metas, retorno esperado, cenários, progressão mensal, plano por operação e pendências saem desse arquivo; totais e médias são calculados.
+Edite `assets/js/data.js`: números e textos saem desse arquivo, e totais, cenários e limites são calculados.
+
+Ao mudar `app.js`, `data.js` ou `style.css`, aumente o `?v=` das três referências em `index.html`, para o navegador não misturar versões em cache.
