@@ -36,11 +36,11 @@ h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -.02em; }
 
 /* ---------- Topo ---------- */
 .hero { background: var(--grafite); color: var(--papel); }
-.hero .wrap { padding-top: 44px; padding-bottom: 44px; }
+.hero .wrap { padding-top: 28px; padding-bottom: 28px; }
 
-.logo { display: block; width: 168px; height: auto; margin-bottom: 48px; }
+.logo { display: block; width: 140px; height: auto; margin-bottom: 30px; }
 h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 700; line-height: .95; letter-spacing: -.05em; }
-.lede { margin-top: 18px; font-family: var(--mono); font-size: 14px; color: var(--verde); }
+.lede { margin-top: 12px; font-family: var(--mono); font-size: 14px; color: var(--verde); }
 
 .nav { position: sticky; top: 0; z-index: 5; }
 .nav .wrap { display: flex; overflow-x: auto; scrollbar-width: none; }
@@ -58,27 +58,27 @@ h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 700; line-hei
 .menu a:hover, .menu a[aria-current] { border-color: var(--roxo); }
 
 /* ---------- Seções ---------- */
-.section { padding: 64px 0; }
+.section { padding: 36px 0; }
 .section + .section { border-top: 1px solid var(--linha); }
 
-.side { max-width: 80ch; margin-bottom: 32px; }
+.side { max-width: 80ch; margin-bottom: 20px; }
 .side:last-child { margin-bottom: 0; }
-.side h2 { margin-bottom: 14px; font-size: 2.5rem; font-weight: 700; line-height: 1; letter-spacing: -.05em; }
+.side h2 { margin-bottom: 10px; font-size: 2.25rem; font-weight: 700; line-height: 1; letter-spacing: -.05em; }
 .side p { color: var(--suave); }
-.side p + p { margin-top: 8px; }
+.side p + p { margin-top: 6px; }
 .side strong { color: var(--grafite); font-weight: 600; }
 
-.subhead { margin: 44px 0 12px; font-size: 1.25rem; }
+.subhead { margin: 28px 0 8px; font-size: 1.25rem; }
 .subhead.first { margin-top: 0; }
-.intro { max-width: 72ch; margin-bottom: 18px; color: var(--suave); }
-.intro:has(+ .intro) { margin-bottom: 8px; }
-.hint { max-width: 85ch; margin-top: 14px; font-size: 14px; color: var(--suave); }
+.intro { max-width: 72ch; margin-bottom: 14px; color: var(--suave); }
+.intro:has(+ .intro) { margin-bottom: 6px; }
+.hint { max-width: 85ch; margin-top: 10px; font-size: 14px; color: var(--suave); }
 
 /* ---------- Tabelas ---------- */
 .table-wrap { overflow-x: auto; background: var(--branco); border: 1px solid var(--linha); }
 
 table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.goals th, .goals td { padding: 13px 16px; text-align: left; vertical-align: middle; }
+.goals th, .goals td { padding: 9px 16px; text-align: left; vertical-align: middle; }
 .goals th:first-child { padding-left: 20px; }
 .goals th:last-child, .goals td:last-child { padding-right: 20px; }
 
@@ -105,7 +105,7 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .goals.compare td { width: 26%; }
 
 .goals.weeks { min-width: 940px; font-size: 13.5px; }
-.goals.weeks th, .goals.weeks td { padding: 10px 6px; }
+.goals.weeks th, .goals.weeks td { padding: 7px 6px; }
 .goals.weeks th:first-child { padding-left: 16px; }
 .goals.weeks th:last-child, .goals.weeks td:last-child { padding-right: 16px; }
 
@@ -118,11 +118,11 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .c-laranja { background: var(--laranja); }
 .c-grafite { background: var(--grafite); }
 
-.notes { margin: 16px 0 0; padding-left: 0; list-style: none; font-size: 14px; color: var(--suave); }
+.notes { margin: 10px 0 0; padding-left: 0; list-style: none; font-size: 14px; color: var(--suave); }
 
 /* ---------- Listas numeradas ---------- */
 .points { list-style: none; counter-reset: p; margin: 0; padding: 0; }
-.points li { counter-increment: p; display: grid; grid-template-columns: 34px minmax(0, 5fr) minmax(0, 7fr); gap: 4px 20px; padding: 18px 0; border-top: 1px solid var(--linha); }
+.points li { counter-increment: p; display: grid; grid-template-columns: 34px minmax(0, 5fr) minmax(0, 7fr); gap: 4px 20px; padding: 13px 0; border-top: 1px solid var(--linha); }
 .points li:first-child { padding-top: 0; border-top: 0; }
 .points li::before {
   content: counter(p); width: 30px; height: 30px; border-radius: 50%;
@@ -134,26 +134,26 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .decisions h4 { font-size: 1rem; }
 .decisions p { color: var(--suave); }
 .decisions .do p { color: inherit; }
-.decisions .do p + p { margin-top: 8px; }
+.decisions .do p + p { margin-top: 6px; }
 .decisions .do { color: var(--grafite); font-weight: 600; }
 
 
-.box { margin-top: 20px; padding: 24px 28px; color: var(--papel); background: var(--grafite); }
-.box h3 { margin-bottom: 10px; font-size: 1.125rem; color: var(--verde); }
+.box { margin-top: 16px; padding: 18px 24px; color: var(--papel); background: var(--grafite); }
+.box h3 { margin-bottom: 6px; font-size: 1.125rem; color: var(--verde); }
 .box p { max-width: 80ch; }
-.box p + p { margin-top: 12px; }
+.box p + p { margin-top: 8px; }
 
 /* ---------- Progressão ---------- */
-.scenarios { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 20px; }
+.scenarios { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 12px; }
 .scenarios button { padding: 8px 18px; border: 1px solid var(--grafite); border-radius: 999px; font: 600 15px/1.3 var(--fonte); color: var(--grafite); background: transparent; cursor: pointer; }
 .scenarios button:hover { background: #ececec; }
 .scenarios button[aria-pressed="true"] { color: var(--branco); background: var(--roxo); border-color: var(--roxo); }
 
-.chart { position: relative; height: 380px; }
+.chart { position: relative; height: 340px; }
 .chart .hold { fill: #ececec; }
 .chart .step { font-weight: 700; fill: var(--roxo); }
 .chart .mark { font-size: 14px; font-weight: 700; fill: var(--grafite); stroke: var(--papel); stroke-width: 4; paint-order: stroke; }
-.steps-wrap { margin-top: 24px; }
+.steps-wrap { margin-top: 14px; }
 .step-n { display: inline-block; width: 26px; color: var(--roxo); }
 .goals.steps .cell-sub { font-weight: 400; }
 .goals.steps th .cell-sub { padding-left: 30px; }
@@ -173,22 +173,22 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .tip b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---------- Metas da operação ---------- */
-.op-top { padding-bottom: 48px; }
+.op-top { padding-bottom: 36px; }
 .facts { display: grid; grid-template-columns: repeat(6, auto); gap: 1px; margin: 0; background: var(--linha); border: 1px solid var(--linha); }
-.facts > div { padding: 16px 18px; background: var(--branco); }
+.facts > div { padding: 11px 18px; background: var(--branco); }
 .facts dt { font-size: 13px; color: var(--suave); }
 .facts dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 
 /* ---------- Rodapé ---------- */
 .footer { color: #b5b5b5; background: var(--grafite); }
-.footer .wrap { padding-top: 22px; padding-bottom: 22px; font-family: var(--mono); font-size: 12px; }
+.footer .wrap { padding-top: 16px; padding-bottom: 16px; font-family: var(--mono); font-size: 12px; }
 
 @media (max-width: 1100px) {
   .goals th, .goals td { padding-left: 10px; padding-right: 10px; }
 }
 
 @media (max-width: 720px) {
-  .section { padding: 48px 0; }
+  .section { padding: 30px 0; }
   .side h2 { font-size: 2rem; }
   .wrap { padding: 0 16px; }
   .facts { grid-template-columns: 1fr 1fr; }

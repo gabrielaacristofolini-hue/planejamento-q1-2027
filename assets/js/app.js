@@ -297,7 +297,7 @@
   }
 
   function desenhar() {
-    var box = $("ramp-chart"), W = box.clientWidth, H = 380, largo = W >= 640;
+    var box = $("ramp-chart"), W = box.clientWidth, H = 340, largo = W >= 640;
     var m = { t: 40, r: 20, b: 34, l: 56 }, w = W - m.l - m.r, h = H - m.t - m.b;
     var p = passo(atual.metaDiaria), topo = Math.ceil(atual.metaDiaria / p) * p;
     var sel = atual.lista.filter(function (c) { return c.id === ativo; })[0];
