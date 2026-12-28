@@ -50,6 +50,7 @@ h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 700; line-hei
 .section + .section { border-top: 1px solid var(--linha); }
 
 .side { max-width: 80ch; margin-bottom: 32px; }
+.side:last-child { margin-bottom: 0; }
 .side h2 { margin-bottom: 14px; font-size: 2.5rem; font-weight: 700; line-height: 1; letter-spacing: -.05em; }
 .side p { color: var(--suave); }
 .side p + p { margin-top: 8px; }
@@ -121,15 +122,7 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .decisions p { color: var(--suave); }
 .decisions .do { color: var(--grafite); font-weight: 600; }
 
-/* ---------- Retorno e fases ---------- */
-.flow { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--linha); background: var(--branco); }
-.flow > div { padding: 22px 20px 24px; }
-.flow > div + div { border-left: 1px solid var(--linha); }
-.flow b { display: block; font-size: 2.75rem; line-height: 1; letter-spacing: -.05em; }
-.flow h3 { margin: 14px 0 6px; font-size: 1rem; }
-.flow p { font-size: 15px; color: var(--suave); }
-.flow .on { background: var(--verde); }
-.flow .on p { color: var(--grafite); }
+/* ---------- Etapas da DGEN ---------- */
 
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
 .steps > div { padding-top: 14px; border-top: 4px solid var(--verde); }
@@ -197,10 +190,6 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
   .side h2 { font-size: 2rem; }
   .wrap { padding: 0 16px; }
   .ops, .steps { grid-template-columns: minmax(0, 1fr); }
-  .flow { grid-template-columns: 1fr 1fr; }
-  .flow > div { padding: 16px; }
-  .flow > div:nth-child(3) { border-left: 0; }
-  .flow > div:nth-child(n + 3) { border-top: 1px solid var(--linha); }
   .points li, .decisions li { grid-template-columns: 34px minmax(0, 1fr); }
   .points li > * + * { grid-column: 2; }
   .goals.text tbody th { white-space: normal; }

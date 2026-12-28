@@ -53,8 +53,6 @@
   setAll("[data-piso-pct]", pct.format(regras.pisoInvestimento));
   setAll("[data-unicos-pct]", pct.format(regras.leadsUnicos));
   setAll("[data-tolerancia-pct]", pct.format(regras.toleranciaFunil));
-  setAll("[data-investimento]", brl0.format(investimento));
-  setAll("[data-minimo]", brl0.format(investimento * regras.pisoInvestimento));
 
   // ---------- progressão semanal ----------
   var semanas = [];
@@ -122,28 +120,16 @@
   ]);
   $("notes").innerHTML = itens(notas);
 
-  // ---------- retorno ----------
-  // Supõe que só o lead único gera receita nova depois do primeiro dia.
-  $("email-head").innerHTML = colunas("Operação", cenarios, function (c) {
-    return esc(c.nome) + '<span class="th-sub">funil inicial em ' + pct.format(funil(c)) + "</span>";
-  });
-  $("email-body").innerHTML = ops.map(function (o) {
-    return "<tr>" + nomeOp(o) + cenarios.map(function (c) {
-      return num(brl2.format(o.cpl * (1 - funil(c)) / regras.leadsUnicos));
-    }).join("") + "</tr>";
-  }).join("");
-
   // ---------- cenários ----------
   $("scenario-head").innerHTML = '<tr><td></td>' + cenarios.map(function (c) { return '<th scope="col">' + esc(c.nome) + "</th>"; }).join("") + "</tr>";
   $("scenario-body").innerHTML = [
-    ["Quando estamos nele", function (c) { return esc(c.quando); }],
-    ["Ganho no funil inicial", function (c) { return "<strong>" + pct.format(funil(c)) + "</strong>" + sub(pct.format(c.queda) + " na queda + " + pct.format(c.automacao) + " na automação"); }],
+    ["Critério", function (c) { return esc(c.quando); }],
+    ["Retorno do funil inicial", function (c) { return "<strong>" + pct.format(funil(c)) + "</strong>" + sub(pct.format(c.queda) + " no ganho na queda + " + pct.format(c.automacao) + " nos e-mails do primeiro dia"); }],
     ["CPL", function () { return "Na meta"; }],
     ["Investimento no trimestre", function (c) { return "<strong>" + brl0.format(investimento * c.verba) + "</strong>" + sub(pct.format(c.verba) + " da meta"); }],
     ["Leads únicos", function (c) { return int.format(leadsUnicos * c.verba); }],
-    ["Aumento da verba diária", function (c) { return "Até " + pct.format(c.degrau) + " por semana"; }],
-    ["Falta recuperar com e-mails", function (c) { return brl0.format(investimento * c.verba * (1 - funil(c))); }],
-    ["O que fazer", function (c) { return esc(c.acao); }]
+    ["Aumento do investimento diário", function (c) { return "Até " + pct.format(c.degrau) + " por semana"; }],
+    ["Diretriz", function (c) { return esc(c.acao); }]
   ].map(function (l) {
     return '<tr><th scope="row">' + esc(l[0]) + "</th>" + cenarios.map(function (c) { return "<td>" + l[1](c) + "</td>"; }).join("") + "</tr>";
   }).join("");
@@ -173,7 +159,7 @@
         '<text class="end' + (c === atual ? " on" : "") + '" x="' + (m.l + w + 10) + '" y="' + (y(fim) + 4) + '">' + esc(c.nome) + "</text>";
     });
     svg += '<g class="cursor" visibility="hidden"><line y1="' + m.t + '" y2="' + (m.t + h) + '"/><circle r="5"/></g>';
-    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Verba diária total por semana nos três cenários. Os valores do cenário escolhido estão na tabela semanal.">' + svg + '</svg><div class="tip" hidden></div>';
+    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Investimento diário total por semana nos três cenários. Os valores do cenário escolhido estão na tabela semanal.">' + svg + '</svg><div class="tip" hidden></div>';
 
     var cur = box.querySelector(".cursor"), tip = box.querySelector(".tip");
     box.onpointermove = function (e) {
@@ -192,9 +178,9 @@
   }
 
   // ---------- tabelas da progressão ----------
-  $("ramp-head").innerHTML = '<tr><th scope="col">Operação</th><th scope="col" class="num">Começa em</th>' + meses.map(function (m) {
+  $("ramp-head").innerHTML = '<tr><th scope="col">Operação</th><th scope="col" class="num">Diário inicial</th>' + meses.map(function (m) {
     return '<th scope="col" class="num">' + esc(m.nome) + "</th>";
-  }).join("") + '<th scope="col" class="num">Trimestre</th><th scope="col" class="num">Volume cheio</th></tr>';
+  }).join("") + '<th scope="col" class="num">Trimestre</th><th scope="col" class="num">Diário máximo</th></tr>';
   $("week-head").innerHTML = colunas("R$ por dia", semanas, function (s) { return data(s.ini); });
 
   function mostrarCenario(id) {
@@ -206,7 +192,7 @@
       return "<tr>" + nomeOp(o) + num(brl0.format(o.inicioDia) + "/dia" + sub(esc(o.origemInicio))) +
         meses.map(function (m, i) { return num(brl0.format(verbaMes(p.porDia, i))); }).join("") +
         num("<strong>" + brl0.format(soma(meses, function (m) { return verbaMes(p.porDia, meses.indexOf(m)); })) + "</strong>" + sub(int.format(unicos(o) * c.verba) + " únicos")) +
-        num(p.viavel ? brl0.format(p.cheio) + "/dia" + sub("a partir de " + data(semanas[p.semanaCheia].ini)) : "Não chega na verba") + "</tr>";
+        num(p.viavel ? brl0.format(p.cheio) + "/dia" + sub("a partir de " + data(semanas[p.semanaCheia].ini)) : "Não atinge o previsto") + "</tr>";
     }).join("");
     $("ramp-foot").innerHTML = linhaTotal([brl0.format(c.total[0]) + "/dia"].concat(
       meses.map(function (m, i) { return brl0.format(verbaMes(c.total, i)); }),
@@ -248,9 +234,9 @@
   }).join("");
 
   // Mesma perda inicial por lead: CPL × (1 - tolerância) = CPL da DGEN × (1 - ganho da DGEN).
-  $("dgen-head").innerHTML = '<tr><th scope="col">Operação</th><th scope="col" class="num">CPL meta<span class="th-sub">com funil inicial em ' +
+  $("dgen-head").innerHTML = '<tr><th scope="col">Operação</th><th scope="col" class="num">CPL meta<span class="th-sub">com retorno de ' +
     pct.format(regras.toleranciaFunil) + "</span></th>" + plano.dgenRetornos.map(function (r) {
-      return '<th scope="col" class="num">CPL máximo<span class="th-sub">se a DGEN voltar ' + pct.format(r) + "</span></th>";
+      return '<th scope="col" class="num">CPL máximo<span class="th-sub">com retorno de ' + pct.format(r) + "</span></th>";
     }).join("") + "</tr>";
   $("dgen-body").innerHTML = ops.map(function (o) {
     return "<tr>" + nomeOp(o) + num(brl2.format(o.cpl)) + plano.dgenRetornos.map(function (r) {
@@ -269,8 +255,8 @@
   // ---------- operações e pendências ----------
   $("ops").innerHTML = ops.map(function (o, j) {
     return '<article class="op-card c-top-' + esc(o.cor) + '"><p class="op-card-name">' + esc(o.nome) + " · " + esc(o.mercado) + "</p><h3>" + esc(o.foco) + "</h3>" +
-      '<h4>Hoje</h4><p>' + esc(o.hoje) + "</p><h4>O que fazer</h4><ul>" + itens(o.acoes) + "</ul>" +
-      '<p class="watch"><strong>Atenção:</strong> ' + esc(o.atencao) + "</p>" +
+      '<h4>Situação atual</h4><p>' + esc(o.hoje) + "</p><h4>Ações</h4><ul>" + itens(o.acoes) + "</ul>" +
+      '<p class="watch"><strong>Ponto de atenção:</strong> ' + esc(o.atencao) + "</p>" +
       "<dl>" + cenarios.map(function (c) {
         return "<div><dt>" + esc(c.nome) + "</dt><dd>" + brl0.format(c.planos[j].cheio) + "/dia</dd></div>";
       }).join("") + "</dl></article>";
@@ -278,16 +264,19 @@
   $("fronts-body").innerHTML = linhas(plano.frentes, ["frente", "porque", "depende", "quando"]);
 
   // ---------- menu ----------
-  if ("IntersectionObserver" in window) {
-    var links = {};
-    document.querySelectorAll(".menu a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
-    var obs = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        Object.keys(links).forEach(function (k) { links[k].removeAttribute("aria-current"); });
-        links[e.target.id].setAttribute("aria-current", "true");
-      });
-    }, { rootMargin: "-20% 0px -75% 0px" });
-    Object.keys(links).forEach(function (k) { obs.observe($(k)); });
+  var links = [].slice.call(document.querySelectorAll(".menu a"));
+  function marcarSecao() {
+    var atual = null;
+    links.forEach(function (a) {
+      if ($(a.getAttribute("href").slice(1)).getBoundingClientRect().top <= 120) atual = a;
+    });
+    // No fim da página a última seção pode ser curta demais para chegar ao topo.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) atual = links[links.length - 1];
+    links.forEach(function (a) {
+      if (a === atual) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
   }
+  window.addEventListener("scroll", marcarSecao, { passive: true });
+  window.addEventListener("resize", marcarSecao);
+  marcarSecao();
 })();
