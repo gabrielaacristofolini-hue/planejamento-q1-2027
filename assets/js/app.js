@@ -63,38 +63,59 @@
     return ("0" + x.getDate()).slice(-2) + "/" + ("0" + (x.getMonth() + 1)).slice(-2);
   }
 
-  // Aumento semanal constante até a semana prevista no cenário; depois, valor estável.
-  // O percentual é calculado para o trimestre fechar no total previsto.
-  function progressao(o, c) {
-    var alvo = o.investimento * c.verba, passos = c.semanaMaximo - o.semanaInicio;
-    function porDia(r) {
-      return semanas.map(function (s, i) {
-        var k = i + 1 - o.semanaInicio;
-        return k < 0 ? 0 : o.inicioDia * Math.pow(1 + r, Math.min(k, passos));
+  // Investimento de cada dia do trimestre. O aumento passa por faixas da meta diária: rápido no início, mais lento
+  // nos valores altos, com dias estáveis entre uma faixa e outra. O diário máximo é o que fecha o total do cenário no prazo.
+  // meta = diário máximo do cenário que cumpre 100%; sem ela, o próprio cenário é a referência.
+  function progressao(o, c, meta) {
+    var inicio = (o.semanaInicio - 1) * 7, fim = (c.semanaMaximo - 1) * 7, alvo = o.investimento * c.verba;
+
+    function montar(max) {
+      var ref = meta || max, de = o.inicioDia, etapas = [], peso = 0;
+      regras.faixas.forEach(function (f, k) {
+        var ate = k === regras.faixas.length - 1 ? max : Math.min(max, f.ate * ref);
+        if (ate <= de) return;
+        etapas.push({ faixa: k, de: de, ate: ate, peso: (ate - de) / f.ritmo });
+        peso += (ate - de) / f.ritmo;
+        de = ate;
       });
+      var livres = fim - inicio - (etapas.length - 1) * regras.diasEstaveis, t = inicio;
+      etapas.forEach(function (e) {
+        e.ini = t;
+        e.fim = t + livres * e.peso / peso;
+        t = e.fim + regras.diasEstaveis;
+      });
+      var dias = [];
+      for (var d = 0; d < diasTotal; d++) dias.push(d < inicio ? 0 : valor(d));
+      function valor(d) {
+        for (var i = 0; i < etapas.length; i++) {
+          var e = etapas[i];
+          if (d < e.fim) return d <= e.ini ? e.de : e.de + (e.ate - e.de) * (d - e.ini) / (e.fim - e.ini);
+        }
+        return max;
+      }
+      return { dias: dias, etapas: etapas, cheio: max, inicio: inicio, fim: fim };
     }
-    function total(r) { return soma(porDia(r).map(function (v, i) { return v * semanas[i].dias; }), Number); }
-    var min = 0, max = 2;
+
+    var min = o.inicioDia, max = o.inicioDia * 50;
     for (var n = 0; n < 60; n++) {
       var meio = (min + max) / 2;
-      if (total(meio) < alvo) min = meio; else max = meio;
+      if (soma(montar(meio).dias, Number) < alvo) min = meio; else max = meio;
     }
-    return { porDia: porDia(max), aumento: max, cheio: o.inicioDia * Math.pow(1 + max, passos), semanaCheia: c.semanaMaximo - 1 };
+    return montar(max);
   }
 
   // Cada operação é independente: parte dos valores comuns e aceita ajustes próprios em operacoes[].cenarios.
   ops.forEach(function (o) {
-    o.lista = cenarios.map(function (c) {
-      var x = Object.assign({}, c, (o.cenarios || {})[c.id]);
-      x.plano = progressao(o, x);
-      return x;
-    });
+    o.lista = cenarios.map(function (c) { return Object.assign({}, c, (o.cenarios || {})[c.id]); });
+    var cheia = o.lista.reduce(function (a, b) { return b.verba > a.verba ? b : a; });
+    cheia.plano = progressao(o, cheia);
+    o.metaDiaria = cheia.plano.cheio;
+    o.lista.forEach(function (c) { if (c !== cheia) c.plano = progressao(o, c, o.metaDiaria); });
   });
 
-  function verbaMes(porDia, mes) {
-    var ini = soma(meses.slice(0, mes), function (m) { return m.dias; }), fim = ini + meses[mes].dias, t = 0;
-    for (var dia = ini; dia < fim; dia++) t += porDia[Math.floor(dia / 7)];
-    return t;
+  function verbaMes(dias, mes) {
+    var ini = soma(meses.slice(0, mes), function (m) { return m.dias; });
+    return soma(dias.slice(ini, ini + meses[mes].dias), Number);
   }
 
   // ---------- metas ----------
@@ -138,7 +159,7 @@
     var m = { t: 16, r: 84, b: 44, l: 56 }, w = W - m.l - m.r, h = H - m.t - m.b;
     var maior = Math.max.apply(null, atual.lista.map(function (c) { return c.plano.cheio; }));
     var p = passo(maior), topo = Math.ceil(maior / p) * p;
-    function x(i) { return m.l + w * i / (semanas.length - 1); }
+    function x(d) { return m.l + w * d / (diasTotal - 1); }
     function y(v) { return m.t + h * (1 - v / topo); }
     var svg = "";
     for (var g = 0; g <= topo; g += p) {
@@ -147,26 +168,29 @@
     }
     semanas.forEach(function (s, i) {
       if (W < 640 && i % 3) return;
-      svg += '<text x="' + x(i) + '" y="' + (H - 20) + '" text-anchor="middle">' + data(s.ini) + "</text>";
+      svg += '<text x="' + x(s.ini) + '" y="' + (H - 20) + '" text-anchor="middle">' + data(s.ini) + "</text>";
     });
     atual.lista.forEach(function (c) {
       var on = c.id === "base" ? " on" : "";
-      var pontos = c.plano.porDia.map(function (v, i) { return v ? x(i) + "," + y(v) : ""; }).filter(Boolean).join(" ");
+      var pontos = c.plano.dias.map(function (v, d) { return v ? x(d) + "," + y(v) : ""; }).filter(Boolean).join(" ");
       svg += '<polyline class="line' + on + '" points="' + pontos + '"/>' +
+        c.plano.etapas.slice(0, -1).map(function (e) {
+          return '<circle class="stop' + on + '" cx="' + x(e.fim + regras.diasEstaveis / 2) + '" cy="' + y(e.ate) + '" r="5"/>';
+        }).join("") +
         '<text class="end' + on + '" x="' + (m.l + w + 10) + '" y="' + (y(c.plano.cheio) + 4) + '">' + esc(c.nome) + "</text>";
     });
     svg += '<g class="cursor" visibility="hidden"><line y1="' + m.t + '" y2="' + (m.t + h) + '"/></g>';
-    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Investimento diário por semana da operação ' + esc(atual.nome) + ' nos três cenários. Os valores estão na tabela semanal.">' + svg + '</svg><div class="tip" hidden></div>';
+    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Investimento diário da operação ' + esc(atual.nome) + ' nos três cenários. Os valores estão na tabela semanal.">' + svg + '</svg><div class="tip" hidden></div>';
 
     var cur = box.querySelector(".cursor"), tip = box.querySelector(".tip");
     box.onpointermove = function (e) {
       var px = e.clientX - box.getBoundingClientRect().left;
-      var i = Math.max(0, Math.min(semanas.length - 1, Math.round((px - m.l) / w * (semanas.length - 1))));
+      var i = Math.max(0, Math.min(diasTotal - 1, Math.round((px - m.l) / w * (diasTotal - 1))));
       cur.setAttribute("visibility", "visible");
       cur.setAttribute("transform", "translate(" + x(i) + ",0)");
       tip.hidden = false;
-      tip.innerHTML = "<strong>Semana de " + data(semanas[i].ini) + "</strong>" + atual.lista.slice().reverse().map(function (c) {
-        var v = c.plano.porDia[i];
+      tip.innerHTML = "<strong>" + data(i) + "</strong>" + atual.lista.slice().reverse().map(function (c) {
+        var v = c.plano.dias[i];
         return "<span><i" + (c.id === "base" ? ' class="on"' : "") + "></i>" + esc(c.nome) + "<b>" + (v ? brl0.format(v) + "/dia" : "—") + "</b></span>";
       }).join("");
       tip.style.left = Math.min(Math.max(0, x(i) + (x(i) > W / 2 ? -tip.offsetWidth - 14 : 14)), W - tip.offsetWidth) + "px";
@@ -178,6 +202,9 @@
   $("ramp-head").innerHTML = '<tr><th scope="col">Cenário</th><th scope="col" class="num">Diário inicial</th>' + meses.map(function (m) {
     return '<th scope="col" class="num">' + esc(m.nome) + "</th>";
   }).join("") + '<th scope="col" class="num">Trimestre</th><th scope="col" class="num">Diário máximo</th></tr>';
+  $("stages-head").innerHTML = '<tr><th scope="col">Etapa</th><th scope="col" class="num">Investimento diário</th><th scope="col">Ritmo</th>' + cenarios.map(function (c) {
+    return '<th scope="col" class="num">' + esc(c.nome) + "</th>";
+  }).join("") + "</tr>";
   $("week-head").innerHTML = colunas("R$ por dia", semanas, function (s) { return data(s.ini); });
 
   function mostrarOperacao(j) {
@@ -189,25 +216,54 @@
       ["Investimento no trimestre", function (c) { return "<strong>" + brl0.format(o.investimento * c.verba) + "</strong>" + sub(pct.format(c.verba) + " da meta da operação"); }],
       ["Leads comprados", function (c) { return int.format(o.leads * c.verba); }],
       ["Leads únicos", function (c) { return int.format(unicos(o) * c.verba); }],
-      ["Aumento do investimento diário", function (c) { return "Cerca de " + pct.format(c.plano.aumento) + " por semana" + sub("até " + data(semanas[c.plano.semanaCheia].ini)); }],
+      ["Aumento do investimento diário", function (c) {
+        var p = c.plano, d = p.dias;
+        return "Cerca de " + pct.format(d[p.inicio + 7] / d[p.inicio] - 1) + " na primeira semana" + sub("e " + pct.format(p.cheio / d[p.fim - 7] - 1) + " na última, até " + data(p.fim));
+      }],
       ["Diário máximo", function (c) { return brl0.format(c.plano.cheio) + "/dia"; }],
       ["Diretriz", function (c) { return esc(c.acao); }]
     ].map(function (l) {
       return '<tr><th scope="row">' + esc(l[0]) + "</th>" + o.lista.map(function (c) { return "<td>" + l[1](c) + "</td>"; }).join("") + "</tr>";
     }).join("");
 
+    // Etapas: cada faixa de aumento e o período estável que vem depois dela.
+    var faixas = regras.faixas;
+    function limite(k) { return k === faixas.length - 1 ? o.metaDiaria : faixas[k].ate * o.metaDiaria; }
+    function etapa(c, k) { return c.plano.etapas.filter(function (e) { return e.faixa === k; })[0]; }
+    function seguinte(c, e) { return c.plano.etapas[c.plano.etapas.indexOf(e) + 1]; }
+    function periodo(a, b) { return data(a) + " a " + data(b); }
+    $("stages-body").innerHTML = faixas.map(function (f, k) {
+      var de = k ? limite(k - 1) : o.inicioDia;
+      var linha = '<tr><th scope="row">' + esc(f.nome) + "</th>" + num(brl0.format(de) + " a " + brl0.format(limite(k))) + "<td>" + esc(f.descricao) + "</td>" +
+        o.lista.map(function (c) {
+          var e = etapa(c, k);
+          if (!e) return num("Não atinge");
+          var ultimo = seguinte(c, e) ? Math.ceil(e.fim) - 1 : c.plano.fim;
+          var ini = k && e.ini !== c.plano.inicio ? Math.ceil(e.ini - regras.diasEstaveis) + regras.diasEstaveis : e.ini;
+          return num(periodo(ini, ultimo) + (e.ate < limite(k) - 1 ? sub("até " + brl0.format(e.ate) + "/dia") : ""));
+        }).join("") + "</tr>";
+      if (k === faixas.length - 1) return linha;
+      return linha + '<tr class="pause"><th scope="row">Estabilização</th>' + num(brl0.format(limite(k)) + "/dia") + "<td>Sem aumento</td>" + o.lista.map(function (c) {
+        var e = etapa(c, k);
+        if (!e || !seguinte(c, e)) return num("—");
+        var d = Math.ceil(e.fim);
+        return num(periodo(d, d + regras.diasEstaveis - 1));
+      }).join("") + "</tr>";
+    }).join("");
+    $("stages-meta").textContent = "Meta diária da operação " + o.nome + ": " + brl0.format(o.metaDiaria) + ".";
+
     $("ramp-body").innerHTML = o.lista.map(function (c) {
       var p = c.plano;
       return '<tr><th scope="row">' + esc(c.nome) + sub(pct.format(c.verba) + " da meta") + "</th>" +
-        num(brl0.format(o.inicioDia) + "/dia" + sub("a partir de " + data(semanas[o.semanaInicio - 1].ini))) +
-        meses.map(function (m, i) { return num(brl0.format(verbaMes(p.porDia, i))); }).join("") +
-        num("<strong>" + brl0.format(soma(meses, function (m) { return verbaMes(p.porDia, meses.indexOf(m)); })) + "</strong>" + sub(int.format(unicos(o) * c.verba) + " únicos")) +
-        num(brl0.format(p.cheio) + "/dia" + sub("a partir de " + data(semanas[p.semanaCheia].ini))) + "</tr>";
+        num(brl0.format(o.inicioDia) + "/dia" + sub("a partir de " + data(p.inicio))) +
+        meses.map(function (m, i) { return num(brl0.format(verbaMes(p.dias, i))); }).join("") +
+        num("<strong>" + brl0.format(soma(meses, function (m) { return verbaMes(p.dias, meses.indexOf(m)); })) + "</strong>" + sub(int.format(unicos(o) * c.verba) + " únicos")) +
+        num(brl0.format(p.cheio) + "/dia" + sub("a partir de " + data(p.fim))) + "</tr>";
     }).join("");
     $("ramp-origem").textContent = "Origem do diário inicial: " + o.origemInicio + ".";
 
     $("week-body").innerHTML = o.lista.map(function (c) {
-      return '<tr><th scope="row">' + esc(c.nome) + "</th>" + c.plano.porDia.map(function (v) { return num(v ? int.format(v) : "—"); }).join("") + "</tr>";
+      return '<tr><th scope="row">' + esc(c.nome) + "</th>" + semanas.map(function (s) { var v = c.plano.dias[s.ini]; return num(v ? int.format(v) : "—"); }).join("") + "</tr>";
     }).join("");
 
     setAll("span[data-op]", o.nome);

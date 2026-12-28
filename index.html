@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=11">
+  <link rel="stylesheet" href="assets/css/style.css?v=12">
 
-  <script src="assets/js/data.js?v=11" defer></script>
-  <script src="assets/js/app.js?v=11" defer></script>
+  <script src="assets/js/data.js?v=12" defer></script>
+  <script src="assets/js/app.js?v=12" defer></script>
 </head>
 <body>
   <header class="hero">
@@ -95,7 +95,7 @@
         <div class="table-wrap" tabindex="0" role="region" aria-label="Cenários da operação selecionada">
           <table class="goals compare"><thead id="scenario-head"></thead><tbody id="scenario-body"></tbody></table>
         </div>
-        <p class="hint">O investimento mínimo de 60%, a meta de 100% e as faixas de retorno do funil inicial são regras já definidas. O investimento de 80% no cenário Padrão, os prazos de progressão e as diretrizes são propostas sujeitas a validação. O percentual de aumento semanal é calculado para cada operação, de acordo com a sua meta e o seu investimento inicial.</p>
+        <p class="hint">O investimento mínimo de 60%, a meta de 100% e as faixas de retorno do funil inicial são regras já definidas. O investimento de 80% no cenário Padrão, os prazos de progressão e as diretrizes são propostas sujeitas a validação. O ritmo de aumento é calculado para cada operação, de acordo com a sua meta e o seu investimento inicial.</p>
       </div>
     </section>
 
@@ -105,6 +105,8 @@
         <p>A progressão define quanto cada operação deve investir por dia, semana a semana, para cumprir o total previsto no trimestre. O aumento gradual permite verificar se o CPL se mantém na meta antes de cada novo aumento.</p>
         <p>Os três cenários de uma operação partem do mesmo investimento diário. A velocidade do aumento depende do retorno do funil inicial: quanto melhor o cenário, mais rápida é a progressão.</p>
         <p>No cenário Positivo, a operação atinge em meados de fevereiro o valor diário necessário para cumprir a meta do trimestre. No Padrão, em que a perda está dentro do limite aceitável, esse ponto é atingido no início de março. No Negativo, em que a perda está acima do limite, o aumento é mais gradual e se estende até o fim de março.</p>
+        <p>O ritmo do aumento também depende do valor investido. Valores menores podem ser aumentados com mais rapidez, enquanto valores mais altos exigem aumentos menores para preservar a estabilidade do CPL. Por isso, a progressão é dividida em três etapas, de acordo com o percentual atingido da <strong>meta diária</strong>, que é o valor por dia necessário para cumprir 100% da meta do trimestre no cenário Positivo.</p>
+        <p>Ao atingir 50% e 80% da meta diária, a operação passa por um período de estabilização de 2 a 3 dias, sem aumento de investimento. Nesse período, são verificados o CPL, a taxa de leads únicos e o retorno do funil inicial. Com os indicadores dentro do previsto, o aumento é retomado.</p>
         <p>O valor mais alto previsto em cada cenário é chamado de <strong>diário máximo</strong>. Após atingi-lo, o investimento permanece constante até o fim do trimestre.</p>
       </div>
       <div class="content">
@@ -112,18 +114,25 @@
         <div class="scenarios" data-op-botoes role="group" aria-label="Operação"></div>
 
         <h3 class="subhead">Investimento diário · <span data-op></span></h3>
-        <p class="intro">O gráfico apresenta o investimento diário da operação selecionada em cada semana e compara os seus três cenários. Os valores são exibidos ao posicionar o cursor sobre o gráfico.</p>
+        <p class="intro">O gráfico apresenta o investimento diário da operação selecionada ao longo do trimestre e compara os seus três cenários. Os pontos indicam os períodos de estabilização. Os valores são exibidos ao posicionar o cursor sobre o gráfico.</p>
         <div class="chart" id="ramp-chart"></div>
 
+        <h3 class="subhead">Etapas da progressão · <span data-op></span></h3>
+        <p class="intro">A tabela apresenta as três etapas de aumento e os períodos de estabilização entre elas, com o valor diário de cada etapa e as datas previstas em cada cenário.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Etapas da progressão da operação por cenário">
+          <table class="goals stages"><thead id="stages-head"></thead><tbody id="stages-body"></tbody></table>
+        </div>
+        <p class="hint"><span id="stages-meta"></span> O cálculo considera 3 dias de estabilização. A redução do ritmo entre as etapas é uma proposta sujeita a validação.</p>
+
         <h3 class="subhead">Investimento por mês · <span data-op></span></h3>
-        <p class="intro">A tabela apresenta quanto a operação deve investir em cada mês e no total do trimestre, por cenário. O diário inicial é o valor da primeira semana de operação. O diário máximo é o maior valor por dia previsto, acompanhado da data em que deve ser atingido.</p>
+        <p class="intro">A tabela apresenta quanto a operação deve investir em cada mês e no total do trimestre, por cenário. O diário inicial é o valor do primeiro dia de operação. O diário máximo é o maior valor por dia previsto, acompanhado da data em que deve ser atingido.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento da operação por mês e cenário">
           <table class="goals"><thead id="ramp-head"></thead><tbody id="ramp-body"></tbody></table>
         </div>
         <p class="hint" id="ramp-origem"></p>
 
         <h3 class="subhead">Investimento diário por semana · <span data-op></span></h3>
-        <p class="intro">A tabela detalha o valor diário previsto para cada semana, identificada pela data de início. A comparação entre o valor previsto e o realizado indica se a operação está no ritmo necessário para cumprir a sua meta.</p>
+        <p class="intro">A tabela detalha o investimento diário previsto no primeiro dia de cada semana. A comparação entre o valor previsto e o realizado indica se a operação está no ritmo necessário para cumprir a sua meta.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento diário da operação por semana e cenário">
           <table class="goals weeks"><thead id="week-head"></thead><tbody id="week-body"></tbody></table>
         </div>
@@ -146,7 +155,7 @@
           </table>
         </div>
         <h3 class="subhead">Critérios para aumentar o investimento</h3>
-        <p class="intro">Antes de cada aumento semanal, a situação da operação deve ser comparada com os quatro critérios abaixo, na ordem apresentada. Aplica-se o primeiro que corresponder ao momento da operação. Para cada critério, são indicadas a interpretação do resultado e a ação recomendada.</p>
+        <p class="intro">Antes de cada aumento, a situação da operação deve ser comparada com os quatro critérios abaixo, na ordem apresentada. Aplica-se o primeiro que corresponder ao momento da operação. Para cada critério, são indicadas a interpretação do resultado e a ação recomendada.</p>
         <ol class="points decisions" id="decisions"></ol>
         <p class="hint">A variação de 10% usada para definir o CPL estável é uma proposta sujeita a validação.</p>
       </div>

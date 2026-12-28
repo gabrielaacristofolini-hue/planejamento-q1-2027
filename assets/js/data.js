@@ -13,10 +13,17 @@ window.PLANO = {
   regras: {
     pisoInvestimento: 0.6, // investimento mínimo aceitável = 60% da meta
     leadsUnicos: 0.8,      // 80% dos leads comprados precisam ser únicos
-    toleranciaFunil: 0.7   // ganho mínimo no funil inicial (queda + automação do dia)
+    toleranciaFunil: 0.7,   // ganho mínimo no funil inicial (queda + automação do dia)
+    // Progressão: faixas da meta diária. ritmo = velocidade do aumento em R$ por dia, em relação à primeira faixa.
+    faixas: [
+      { ate: 0.5, ritmo: 1, nome: "Etapa 1 · até 50% da meta diária", descricao: "Aumento mais rápido" },
+      { ate: 0.8, ritmo: 0.75, nome: "Etapa 2 · de 50% a 80%", descricao: "Aumento 25% mais lento que na etapa 1" },
+      { ate: 1, ritmo: 0.5, nome: "Etapa 3 · de 80% a 100%", descricao: "Aumento 50% mais lento que na etapa 1" }
+    ],
+    diasEstaveis: 3 // dias sem aumento ao fim de cada faixa
   },
 
-  // Valores comuns de partida. verba = parte da meta de investimento; semanaMaximo = semana do trimestre em que o diário máximo é atingido (7 = 12/02, 10 = 05/03, 13 = 26/03). O aumento semanal é calculado.
+  // Valores comuns de partida. verba = parte da meta de investimento; semanaMaximo = semana do trimestre em que o diário máximo é atingido (7 = 12/02, 10 = 05/03, 13 = 26/03). O ritmo do aumento é calculado.
   // Cada operação tem a própria diretriz e pode ter os próprios números: inclua verba ou semanaMaximo em operacoes[].cenarios.
   cenarios: [
     { id: "negativo", nome: "Negativo", verba: 0.6, semanaMaximo: 13, retorno: "Abaixo de 70%", perda: "Perda inicial acima de 30%" },
@@ -45,7 +52,7 @@ window.PLANO = {
       foco: "Recuperar o retorno de 70% e liberar o investimento",
       hoje: "O resultado da retenção caiu em 16/12 e o retorno do funil inicial ficou abaixo de 70%. Por isso, o investimento está limitado a R$ 10 mil por dia.",
       acoes: [
-        "Definir com a equipe de retenção as condições para superar esse limite. Mesmo no cenário Negativo, o investimento precisa aumentar cerca de 7% por semana.",
+        "Definir com a equipe de retenção as condições para superar esse limite. Mesmo no cenário Negativo, o investimento diário precisa praticamente dobrar até o fim de março.",
         "Testar o novo funil e a DGEN em Gmail fora da conta principal, que está estável.",
         "Iniciar por esta operação o uso da conversão exclusiva de leads únicos, por ter o maior volume."
       ],
@@ -127,7 +134,7 @@ window.PLANO = {
         "Iniciar com display em público aberto e testar Shorts em seguida.",
         "Medir a taxa de leads únicos desde o primeiro dia, antes de aumentar o investimento."
       ],
-      atencao: "Para atingir o ritmo da meta em meados de fevereiro, a operação precisa iniciar com R$ 2 mil por dia e aumentar cerca de 28% por semana. Cada semana de atraso exige um aumento mais acelerado."
+      atencao: "Para atingir o ritmo da meta em meados de fevereiro, a operação precisa iniciar com R$ 2 mil por dia e chegar a cerca de 2,5 vezes esse valor em quatro semanas. Cada semana de atraso exige um aumento mais acelerado."
     }
   ],
 
@@ -143,7 +150,7 @@ window.PLANO = {
     { sinal: "CPL acima da meta", significa: "O custo está acima do previsto. O problema está na compra, etapa sob controle da equipe, e deve ser corrigido antes de qualquer aumento.", acao: "Não aumentar o investimento. Corrigir canal, público, horário ou criativo." },
     { sinal: "CPL na meta e leads únicos abaixo de 80%", significa: "O custo aparente é adequado, mas parte do investimento é usada em contatos que já existem, e a base não cresce no ritmo previsto.", acao: "Não aumentar o investimento. Ampliar o público e excluir os contatos que já estão na base." },
     { sinal: "CPL e leads únicos na meta, com funil inicial abaixo de 70%", significa: "A compra apresenta o resultado esperado. A queda de retorno tem origem na página ou no e-mail, e não nas campanhas.", acao: "Não alterar as campanhas. Seguir o ritmo do cenário Negativo e acionar monetização e retenção." },
-    { sinal: "Todos os indicadores na meta", significa: "A compra e o retorno estão de acordo com o previsto. A operação tem condições de receber mais investimento.", acao: "Aplicar o aumento semanal previsto no cenário em que a operação se encontra." }
+    { sinal: "Todos os indicadores na meta", significa: "A compra e o retorno estão de acordo com o previsto. A operação tem condições de receber mais investimento.", acao: "Aplicar o aumento previsto para a etapa e o cenário em que a operação se encontra." }
   ],
 
   canais: [
