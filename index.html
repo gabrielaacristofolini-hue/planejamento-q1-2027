@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=14">
+  <link rel="stylesheet" href="assets/css/style.css?v=15">
 
-  <script src="assets/js/data.js?v=14" defer></script>
-  <script src="assets/js/app.js?v=14" defer></script>
+  <script src="assets/js/data.js?v=15" defer></script>
+  <script src="assets/js/app.js?v=15" defer></script>
 </head>
 <body>
   <header class="hero">
@@ -73,9 +73,14 @@
       </div>
       <div class="content">
         <h3 class="subhead first">Definição dos cenários</h3>
-        <p class="intro">A tabela apresenta a faixa de retorno que define cada cenário, a parte da meta de investimento a ser cumprida no trimestre e a data em que a operação atinge o maior investimento diário previsto, chamado de diário máximo.</p>
+        <p class="intro">A tabela apresenta a faixa de retorno que define cada cenário, a parte da meta de investimento a ser cumprida no trimestre e duas datas: quando a operação atinge o maior investimento diário previsto, chamado de diário máximo, e quando completa o investimento total do cenário.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Definição dos cenários">
           <table class="goals compare"><thead id="rules-head"></thead><tbody id="rules-body"></tbody></table>
+        </div>
+        <div class="box">
+          <h3>Valor diário e investimento total</h3>
+          <p>As datas de 28/02, 15/03 e 26/03 indicam quando a operação atinge o <strong>valor diário</strong> máximo do cenário, e não quando completa o investimento total.</p>
+          <p>Após essa data, o valor diário é mantido até o fim do trimestre. O <strong>investimento total</strong> de 100%, 80% ou 60% da meta só é completado em 31/03.</p>
         </div>
         <h3 class="subhead">Etapas do aumento</h3>
         <p class="intro">Valores menores podem ser aumentados com mais rapidez, enquanto valores mais altos exigem aumentos menores para preservar a estabilidade do CPL. Por isso, a progressão é dividida em três etapas, de acordo com o percentual atingido da meta diária, que é o investimento por dia necessário para cumprir 100% da meta da operação. Entre uma etapa e outra, há um período de estabilização de 3 a 5 dias, sem aumento de investimento, para verificar o CPL, a taxa de leads únicos e o retorno do funil inicial.</p>
@@ -215,6 +220,11 @@
         <p class="intro">A tabela apresenta o critério que define cada cenário, os valores previstos para o trimestre e a diretriz a ser seguida pela operação.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Cenários da operação">
           <table class="goals compare"><thead id="scenario-head"></thead><tbody id="scenario-body"></tbody></table>
+        </div>
+        <div class="box">
+          <h3>Valor diário e investimento total</h3>
+          <p>As datas do diário máximo indicam quando a operação atinge o maior <strong>valor por dia</strong> do cenário, e não quando completa o investimento total, o que só ocorre em 31/03.</p>
+          <p>No cenário Positivo, a operação atinge <span data-v="metaDiaria"></span> por dia em <span data-v="fimPositivo"></span>, com cerca de <span data-v="acumulado"></span> investidos (<span data-v="acumuladoPct"></span> da meta). Os <span data-v="restante"></span> restantes são investidos até 31/03, com o valor diário mantido.</p>
         </div>
         <p class="hint">O retorno de 60% como limite entre os cenários Negativo e Mediano e as diretrizes são propostas sujeitas a validação.</p>
       </div>

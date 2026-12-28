@@ -27,11 +27,11 @@ window.PLANO = {
   // Cada operação tem a própria diretriz e pode ter os próprios números: inclua verba ou metaEm em operacoes[].cenarios.
   cenarios: [
     { id: "negativo", nome: "Negativo", verba: 0.6, metaEm: "2027-03-26", retorno: "Abaixo de 60%",
-      conducao: "Aumento gradual até o fim do trimestre, para cumprir o investimento mínimo enquanto o retorno é recuperado." },
+      conducao: "Aumento gradual do valor diário até o fim de março, para completar o investimento mínimo enquanto o retorno é recuperado." },
     { id: "base", nome: "Mediano", verba: 0.8, metaEm: "2027-03-15", retorno: "Entre 60% e 70%",
-      conducao: "Aumento em ritmo intermediário, até a metade de março, com foco em levar o retorno a 70%." },
+      conducao: "Aumento do valor diário em ritmo intermediário até a metade de março, com foco em levar o retorno a 70%. Depois, o valor é mantido." },
     { id: "positivo", nome: "Positivo", verba: 1, metaEm: "2027-02-28", retorno: "A partir de 70%",
-      conducao: "Aumento mais rápido, até o fim de fevereiro, para cumprir 100% da meta da operação." }
+      conducao: "Aumento mais rápido do valor diário até o fim de fevereiro. Em março, o valor é mantido para completar 100% da meta." }
   ],
 
   // Cada operação tem a própria aba. inicioDia = investimento no primeiro dia; semanaInicio = semana do trimestre em que começa.

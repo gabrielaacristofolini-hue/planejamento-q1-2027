@@ -154,6 +154,7 @@
     function cen(id) { return o.lista.filter(function (c) { return c.id === id; })[0].plano; }
     function fim(id) { return data(cen(id).fim); }
     function maximo(id) { return brl0.format(cen(id).cheio); }
+    var acumulado = soma(pos.dias.slice(0, pos.fim + 1), Number);
     o.aba = o.nome.toLowerCase().replace(/\s+/g, "-");
     o.v = {
       mercado: o.mercado,
@@ -167,6 +168,9 @@
       inicio: brl0.format(o.inicioDia),
       dataInicio: data(pos.inicio),
       metaDiaria: brl0.format(o.metaDiaria),
+      acumulado: brl0.format(acumulado),
+      acumuladoPct: pct.format(acumulado / o.investimento),
+      restante: brl0.format(o.investimento - acumulado),
       mediaMinimo: brl0.format(o.investimento * regras.pisoInvestimento / dias),
       mediaMeta: brl0.format(o.investimento / dias),
       fimNegativo: fim("negativo"), fimBase: fim("base"), fimPositivo: fim("positivo")
@@ -208,7 +212,8 @@
   $("rules-body").innerHTML = linhasCenario([
     ["Retorno do funil inicial", linhaRetorno],
     ["Investimento no trimestre", function (c) { return pct.format(c.verba) + " da meta da operação"; }],
-    ["Diário máximo atingido em", function (c) { return data(dia(c.metaEm)); }],
+    ["Diário máximo atingido em", function (c) { return "<strong>" + data(dia(c.metaEm)) + "</strong>"; }],
+    ["Investimento total completado em", function () { return "<strong>" + data(diasTotal - 1) + "</strong>"; }],
     ["Condução", function (c) { return esc(c.conducao); }]
   ], cenarios);
 
@@ -345,14 +350,14 @@
     $("scenario-body").innerHTML = linhasCenario([
       ["Retorno do funil inicial", linhaRetorno],
       ["CPL", function () { return o.v.cpl; }],
-      ["Investimento no trimestre", function (c) { return "<strong>" + brl0.format(o.investimento * c.verba) + "</strong>" + sub(pct.format(c.verba) + " da meta da operação"); }],
+      ["Investimento no trimestre", function (c) { return "<strong>" + brl0.format(o.investimento * c.verba) + "</strong>" + sub(pct.format(c.verba) + " da meta da operação, completados em " + data(diasTotal - 1)); }],
       ["Leads comprados", function (c) { return int.format(o.leads * c.verba); }],
       ["Leads únicos", function (c) { return int.format(unicos(o) * c.verba); }],
       ["Aumento do investimento diário", function (c) {
         var p = c.plano, d = p.dias;
         return "Cerca de " + pct.format(d[p.inicio + 7] / d[p.inicio] - 1) + " na primeira semana" + sub("e " + pct.format(p.cheio / d[p.fim - 7] - 1) + " na última, até " + data(p.fim));
       }],
-      ["Diário máximo", function (c) { return "<strong>" + brl0.format(c.plano.cheio) + "/dia</strong>" + sub("atingida em " + data(c.plano.fim)); }],
+      ["Diário máximo", function (c) { return "<strong>" + brl0.format(c.plano.cheio) + "/dia</strong>" + sub("atingido em " + data(c.plano.fim)); }],
       ["Diretriz", function (c) { return esc(c.acao); }]
     ], o.lista);
 
