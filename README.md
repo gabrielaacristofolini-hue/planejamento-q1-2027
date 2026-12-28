@@ -11,7 +11,7 @@ index.html              página
 assets/css/style.css    estilos (paleta e tipografia do brand guidebook)
 assets/js/data.js       números do planejamento (edite aqui)
 assets/js/app.js        cálculos e renderização
-assets/img/             logo da Spun e ícones com o símbolo, extraídos do brand guidebook
+assets/img/             logo oficial da Spun e ícones com o símbolo
 favicon.ico             favicon padrão (32 px)
 .nojekyll               publica os arquivos como estão, sem Jekyll
 ```
