@@ -145,8 +145,6 @@
     }).join("");
   }
   // Mesma perda inicial por lead: CPL × (1 - retorno mínimo) = CPL da DGEN × (1 - retorno da DGEN).
-  // Em Gmail e Discover, a receita da automação acima da referência aumenta o CPL máximo no mesmo valor.
-  function cplGmail(o, automacao) { return Math.round(o.cpl * (1 + automacao - plano.gmailAutomacao[0]) * 100 + 1e-6) / 100; }
   function cplDgen(o, retorno) { return o.cpl * (1 - regras.toleranciaFunil) / (1 - retorno); }
 
   ops.forEach(function (o) {
@@ -163,7 +161,6 @@
       custoUnico: brl2.format(o.cpl / regras.leadsUnicos),
       perda: brl2.format(o.cpl * (1 - regras.toleranciaFunil)),
       dgen50: brl2.format(cplDgen(o, 0.5)),
-      gmail20: brl2.format(cplGmail(o, 0.2)),
       maxNegativo: maximo("negativo"), maxBase: maximo("base"),
       inicio: brl0.format(o.inicioDia),
       dataInicio: data(pos.inicio),
@@ -247,13 +244,6 @@
     return "<tr>" + nomeOp(o) + num(brl2.format(o.cpl)) + num(brl2.format(o.cpl * (1 - plano.shortsAbaixo))) +
       plano.dgenRetornos.map(function (r) { return num(brl2.format(cplDgen(o, r))); }).join("") + "</tr>";
   }
-  $("gmail-head").innerHTML = '<tr><th scope="col">Operação</th>' + plano.gmailAutomacao.map(function (a, i) {
-    return colunaCpl(i ? "CPL máximo" : "CPL meta", "automação de " + pct.format(a));
-  }).join("") + "</tr>";
-  function linhaGmail(o) {
-    return "<tr>" + nomeOp(o) + plano.gmailAutomacao.map(function (a) { return num(brl2.format(cplGmail(o, a))); }).join("") + "</tr>";
-  }
-  $("gmail-body").innerHTML = ops.map(linhaGmail).join("");
   $("dgen-body").innerHTML = ops.map(linhaDgen).join("");
 
   $("stage-head").innerHTML = colunas("Operação", meses, function (m) { return esc(m.nome); });
@@ -329,7 +319,7 @@
     return '<th scope="col" class="num">' + esc(c.nome) + "</th>";
   }).join("") + "</tr>";
   $("week-head").innerHTML = colunas("R$ por dia", semanas, function (s) { return data(s.ini); });
-  ["dgen-head", "gmail-head", "stage-head", "unique-head"].forEach(function (id) { $("op-" + id).innerHTML = $(id).innerHTML; });
+  ["dgen-head", "stage-head", "unique-head"].forEach(function (id) { $("op-" + id).innerHTML = $(id).innerHTML; });
 
   function mostrarOperacao(o) {
     atual = o;
@@ -407,7 +397,6 @@
       return { canal: c.canal, papel: c.papel, teste: c.teste + (o.canais[c.canal] ? " " + o.canais[c.canal] : "") };
     }), ["canal", "papel", "teste"]);
     $("op-dgen-body").innerHTML = linhaDgen(o);
-    $("op-gmail-body").innerHTML = linhaGmail(o);
     $("op-stage-body").innerHTML = linhaEtapa(o);
     $("op-track-body").innerHTML = tabela(o, "unicosAcompanhar", camposMedida);
     $("op-keep-body").innerHTML = tabela(o, "unicosManter", camposCausa);

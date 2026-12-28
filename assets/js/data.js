@@ -49,7 +49,7 @@ window.PLANO = {
       semanaInicio: 1,
       cenarios: {
         negativo: { acao: "Aumentar o investimento de forma gradual, até o mínimo da operação, e priorizar, com monetização e retenção, a recuperação do retorno." },
-        base: { acao: "Aumentar o investimento em ritmo intermediário e ampliar a DGEN em Gmail e Discover somente dentro do CPL máximo." },
+        base: { acao: "Aumentar o investimento em ritmo intermediário e ampliar a DGEN em Gmail e Discover conforme a receita da automação." },
         positivo: { acao: "Cumprir a meta total e usar o retorno obtido para ampliar a DGEN e testar novos canais." }
       },
       canais: { // complemento da diretriz comum de cada canal
@@ -60,8 +60,8 @@ window.PLANO = {
       dgen: ["Até 10%, em Gmail e Discover", "Até 20%", "De 20% a 30%"], // participação da DGEN em cada mês
       unicosNota: "Por ter o maior volume, esta operação será a primeira a utilizar a conversão exclusiva de leads únicos.",
       acoes: [
-        "Iniciar a progressão com base em display e abrir a DGEN em Gmail e Discover, em campanha separada.",
-        "Ampliar a DGEN de acordo com o CPL máximo, iniciar Shorts e adotar a conversão exclusiva de leads únicos como meta das campanhas.",
+        "Iniciar a progressão com base em display e abrir a DGEN em Gmail e Discover, em campanha separada e com teste de um QUIZ externo.",
+        "Ampliar Gmail e Discover conforme a receita da automação, iniciar Shorts dentro do CPL máximo e adotar a conversão exclusiva de leads únicos como meta das campanhas.",
         "Concluir a progressão e manter o investimento estável, com ajustes entre os canais conforme o CPL e o retorno."
       ]
     },
@@ -88,7 +88,7 @@ window.PLANO = {
       unicosNota: "Nesta operação, a segmentação ampla é a principal medida para manter a taxa durante o aumento de investimento.",
       acoes: [
         "Iniciar a progressão em display, com segmentação ampla, e abrir a DGEN em Shorts, em campanha separada.",
-        "Ampliar Shorts de acordo com o CPL máximo e iniciar Gmail e Discover.",
+        "Ampliar Shorts de acordo com o CPL máximo e iniciar Gmail e Discover com teste de um QUIZ externo.",
         "Concluir a progressão e manter o investimento estável, com prioridade para os canais de menor custo por lead único."
       ]
     },
@@ -165,7 +165,7 @@ window.PLANO = {
 
   canais: [
     { canal: "Display", papel: "Principal canal de compra. Sustenta o volume de leads e a estabilidade do CPL.", teste: "Público de finanças e de sites de cartão de crédito ou semelhantes. Excluir canais com retorno ruim: ROAS baixo, custo por lead muito alto ou alto volume de leads duplicados*." },
-    { canal: "DGEN em Gmail e Discover", papel: "Busca maior retorno em retenção, com leads que potencialmente geram mais receita na automação de e-mail e na retenção como um todo.", teste: "Campanha separada. O CPL pode ser mais alto, desde que a receita adicional da automação compense a diferença." },
+    { canal: "DGEN em Gmail e Discover", papel: "Busca maior retorno em retenção, com leads que potencialmente geram mais receita na automação de e-mail e na retenção como um todo.", teste: "Campanha separada, com teste de um QUIZ externo para isolar esses leads e medir a receita da automação. Quanto maior essa receita em relação à do display, maior pode ser o CPL." },
     { canal: "DGEN em YouTube (Shorts)", papel: "Busca um volume maior de leads por um custo menor, especificamente em Shorts.", teste: "Campanha separada, com CPL menor que o da meta. O volume adicional deve compensar uma perda 10 a 20 pontos percentuais maior, desde que o lead seja proporcionalmente mais barato." },
     { canal: "Pesquisa", papel: "Busca maior ganho no funil inicial, principalmente na QUEDA, com públicos mais quentes: pessoas que pesquisam ativamente pelo tema e que, em alguma medida, já passaram pelo funil.", teste: "**Não utilizar público aberto**, em que a concorrência, especialmente a dos bancos, leva vantagem. O CPL pode ser um pouco maior, desde que compensado pelo ROAS." }
   ],
@@ -173,8 +173,6 @@ window.PLANO = {
   dgenRetornos: [0.6, 0.5, 0.4],
   displayRetornoMinimo: 0.6, // o CPL do display não reduz além desta faixa; abaixo dela, somente Shorts
   shortsAbaixo: 0.05, // com o mesmo retorno da meta, o CPL de Shorts deve ficar 5% abaixo
-  // Receita da automação em relação ao CPL meta. O primeiro valor é a referência (60% da QUEDA + 10% = 70%).
-  gmailAutomacao: [0.1, 0.15, 0.2, 0.3],
 
   taxasUnicos: [0.8, 0.7, 0.6, 0.5],
   unicosAcompanhar: [
