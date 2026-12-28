@@ -53,7 +53,6 @@
   setAll("[data-piso-pct]", pct.format(regras.pisoInvestimento));
   setAll("[data-unicos-pct]", pct.format(regras.leadsUnicos));
   setAll("[data-tolerancia-pct]", pct.format(regras.toleranciaFunil));
-  setAll("[data-periodo-dias]", diasTotal);
   setAll("[data-investimento]", brl0.format(investimento));
   setAll("[data-minimo]", brl0.format(investimento * regras.pisoInvestimento));
 
