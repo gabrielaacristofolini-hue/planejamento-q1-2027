@@ -169,7 +169,7 @@ window.PLANO = {
     { canal: "DGEN em YouTube (Shorts)", papel: "Busca um volume maior de leads por um custo menor, especificamente em Shorts.", teste: "Campanha separada, com CPL menor que o da meta. O volume adicional deve compensar uma perda 10 a 20 pontos percentuais maior, desde que o lead seja proporcionalmente mais barato." },
     { canal: "Pesquisa", papel: "Busca maior ganho no funil inicial, principalmente na QUEDA, com públicos mais quentes: pessoas que pesquisam ativamente pelo tema e que, em alguma medida, já passaram pelo funil.", teste: "**Não utilizar público aberto**, em que a concorrência, especialmente a dos bancos, leva vantagem. O CPL pode ser um pouco maior, desde que compensado pelo ROAS." }
   ],
-  // Retorno no funil inicial usado para calcular o CPL máximo em display e Shorts, quando inferior ao da meta.
+  // Retorno no funil inicial usado para calcular o CPL máximo em Shorts, quando inferior ao da meta.
   dgenRetornos: [0.6, 0.5, 0.4],
   shortsAbaixo: 0.05, // com o mesmo retorno da meta, o CPL de Shorts deve ficar 5% abaixo
   // Receita da automação em relação ao CPL meta. O primeiro valor é a referência (60% da QUEDA + 10% = 70%).

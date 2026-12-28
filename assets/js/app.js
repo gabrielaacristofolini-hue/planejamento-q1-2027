@@ -241,7 +241,7 @@
   function colunaCpl(nome, sob) { return '<th scope="col" class="num">' + nome + '<span class="th-sub">' + sob + "</span></th>"; }
   var retornoMeta = "retorno de " + pct.format(regras.toleranciaFunil);
   $("dgen-head").innerHTML = '<tr><th scope="col">Operação</th>' + colunaCpl("Display", retornoMeta) + colunaCpl("Shorts", retornoMeta) + plano.dgenRetornos.map(function (r) {
-    return colunaCpl("Display ou Shorts", "retorno de " + pct.format(r));
+    return colunaCpl("Shorts", "retorno de " + pct.format(r));
   }).join("") + "</tr>";
   function linhaDgen(o) {
     return "<tr>" + nomeOp(o) + num(brl2.format(o.cpl)) + num(brl2.format(o.cpl * (1 - plano.shortsAbaixo))) +
