@@ -23,9 +23,9 @@
   function soma(lista, fn) { return lista.reduce(function (t, x) { return t + fn(x); }, 0); }
   function num(html) { return '<td class="num">' + html + "</td>"; }
   function sub(texto) { return '<span class="cell-sub">' + texto + "</span>"; }
-  function nomeOp(o, extra) {
+  function nomeOp(o) {
     return '<th scope="row"><span class="op-dot c-' + esc(o.cor) + '" aria-hidden="true"></span>' +
-      esc(o.nome) + (extra || "") + '<span class="op-market">' + esc(o.mercado) + "</span></th>";
+      esc(o.nome) + '<span class="op-market">' + esc(o.mercado) + "</span></th>";
   }
   function linhaTotal(celulas) { return '<tr><th scope="row">Total</th>' + celulas.map(num).join("") + "</tr>"; }
   function linhas(lista, campos) {
@@ -44,7 +44,6 @@
 
   var cenarios = plano.cenarios;
   function unicos(o) { return Math.round(o.leads * regras.leadsUnicos); }
-  function funil(c) { return c.queda + c.automacao; }
 
   var investimento = soma(ops, function (o) { return o.investimento; });
   var leadsUnicos = soma(ops, unicos);
@@ -64,27 +63,32 @@
     return ("0" + x.getDate()).slice(-2) + "/" + ("0" + (x.getMonth() + 1)).slice(-2);
   }
 
-  // Sobe um degrau por semana até um teto (o "volume cheio"), escolhido para o trimestre fechar na verba do cenário.
+  // Aumento semanal constante até a semana prevista no cenário; depois, valor estável.
+  // O percentual é calculado para o trimestre fechar no total previsto.
   function progressao(o, c) {
-    var alvo = o.investimento * c.verba;
-    var livre = semanas.map(function (s, i) {
-      var k = i + 1 - o.semanaInicio;
-      return k < 0 ? 0 : o.inicioDia * Math.pow(1 + c.degrau, k);
-    });
-    function total(teto) { return soma(semanas.map(function (s, i) { return s.dias * Math.min(livre[i], teto); }), Number); }
-    var min = 0, max = Math.max.apply(null, livre);
-    var viavel = total(max) >= alvo;
-    for (var n = 0; viavel && n < 60; n++) {
+    var alvo = o.investimento * c.verba, passos = c.semanaMaximo - o.semanaInicio;
+    function porDia(r) {
+      return semanas.map(function (s, i) {
+        var k = i + 1 - o.semanaInicio;
+        return k < 0 ? 0 : o.inicioDia * Math.pow(1 + r, Math.min(k, passos));
+      });
+    }
+    function total(r) { return soma(porDia(r).map(function (v, i) { return v * semanas[i].dias; }), Number); }
+    var min = 0, max = 2;
+    for (var n = 0; n < 60; n++) {
       var meio = (min + max) / 2;
       if (total(meio) < alvo) min = meio; else max = meio;
     }
-    var porDia = livre.map(function (v) { return Math.min(v, max); });
-    return { porDia: porDia, cheio: max, semanaCheia: porDia.findIndex(function (v) { return v >= max - 0.01; }), viavel: viavel };
+    return { porDia: porDia(max), aumento: max, cheio: o.inicioDia * Math.pow(1 + max, passos), semanaCheia: c.semanaMaximo - 1 };
   }
 
-  cenarios.forEach(function (c) {
-    c.planos = ops.map(function (o) { return progressao(o, c); });
-    c.total = semanas.map(function (s, i) { return soma(c.planos, function (p) { return p.porDia[i]; }); });
+  // Cada operação é independente: parte dos valores comuns e aceita ajustes próprios em operacoes[].cenarios.
+  ops.forEach(function (o) {
+    o.lista = cenarios.map(function (c) {
+      var x = Object.assign({}, c, (o.cenarios || {})[c.id]);
+      x.plano = progressao(o, x);
+      return x;
+    });
   });
 
   function verbaMes(porDia, mes) {
@@ -102,7 +106,7 @@
 
   $("goals-body").innerHTML = ops.map(function (o) {
     return "<tr>" +
-      nomeOp(o, o.status ? '<span class="tag">' + esc(o.status) + "</span>" : "") +
+      nomeOp(o) +
       num(brl0.format(o.investimento)) +
       num(brl0.format(o.investimento * regras.pisoInvestimento)) +
       num(brl2.format(o.cpl) + (o.alerta ? ref(o.alerta) : "")) +
@@ -120,46 +124,39 @@
   ]);
   $("notes").innerHTML = itens(notas);
 
-  // ---------- cenários ----------
-  $("scenario-head").innerHTML = '<tr><td></td>' + cenarios.map(function (c) { return '<th scope="col">' + esc(c.nome) + "</th>"; }).join("") + "</tr>";
-  $("scenario-body").innerHTML = [
-    ["Critério", function (c) { return esc(c.quando); }],
-    ["Retorno do funil inicial", function (c) { return "<strong>" + pct.format(funil(c)) + "</strong>" + sub(pct.format(c.queda) + " no ganho na queda + " + pct.format(c.automacao) + " nos e-mails do primeiro dia"); }],
-    ["CPL", function () { return "Na meta"; }],
-    ["Investimento no trimestre", function (c) { return "<strong>" + brl0.format(investimento * c.verba) + "</strong>" + sub(pct.format(c.verba) + " da meta"); }],
-    ["Leads únicos", function (c) { return int.format(leadsUnicos * c.verba); }],
-    ["Aumento do investimento diário", function (c) { return "Até " + pct.format(c.degrau) + " por semana"; }],
-    ["Diretriz", function (c) { return esc(c.acao); }]
-  ].map(function (l) {
-    return '<tr><th scope="row">' + esc(l[0]) + "</th>" + cenarios.map(function (c) { return "<td>" + l[1](c) + "</td>"; }).join("") + "</tr>";
-  }).join("");
-
-  // ---------- gráfico ----------
+  // ---------- cenários e progressão da operação selecionada ----------
   var atual;
-  function mil(v) { return v ? int.format(v / 1000) + " mil" : "0"; }
+
+  // Menor passo "redondo" (1, 2 ou 5 × 10ⁿ) que cobre o valor com até 5 linhas.
+  function passo(max) {
+    var base = Math.pow(10, Math.floor(Math.log(max / 5) / Math.LN10));
+    return [1, 2, 5, 10].map(function (k) { return k * base; }).filter(function (p) { return p * 5 >= max; })[0];
+  }
 
   function desenhar() {
     var box = $("ramp-chart"), W = box.clientWidth, H = 300;
     var m = { t: 16, r: 84, b: 44, l: 56 }, w = W - m.l - m.r, h = H - m.t - m.b;
-    var topo = Math.ceil(Math.max.apply(null, cenarios.map(function (c) { return Math.max.apply(null, c.total); })) / 10000) * 10000;
+    var maior = Math.max.apply(null, atual.lista.map(function (c) { return c.plano.cheio; }));
+    var p = passo(maior), topo = Math.ceil(maior / p) * p;
     function x(i) { return m.l + w * i / (semanas.length - 1); }
     function y(v) { return m.t + h * (1 - v / topo); }
     var svg = "";
-    for (var g = 0; g <= topo; g += 10000) {
+    for (var g = 0; g <= topo; g += p) {
       svg += '<line class="grid" x1="' + m.l + '" x2="' + (m.l + w) + '" y1="' + y(g) + '" y2="' + y(g) + '"/>' +
-        '<text x="' + (m.l - 10) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + mil(g) + "</text>";
+        '<text x="' + (m.l - 10) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + int.format(g) + "</text>";
     }
     semanas.forEach(function (s, i) {
       if (W < 640 && i % 3) return;
       svg += '<text x="' + x(i) + '" y="' + (H - 20) + '" text-anchor="middle">' + data(s.ini) + "</text>";
     });
-    cenarios.slice().sort(function (a, b) { return (a === atual) - (b === atual); }).forEach(function (c) {
-      var fim = c.total[c.total.length - 1];
-      svg += '<polyline class="line' + (c === atual ? " on" : "") + '" points="' + c.total.map(function (v, i) { return x(i) + "," + y(v); }).join(" ") + '"/>' +
-        '<text class="end' + (c === atual ? " on" : "") + '" x="' + (m.l + w + 10) + '" y="' + (y(fim) + 4) + '">' + esc(c.nome) + "</text>";
+    atual.lista.forEach(function (c) {
+      var on = c.id === "base" ? " on" : "";
+      var pontos = c.plano.porDia.map(function (v, i) { return v ? x(i) + "," + y(v) : ""; }).filter(Boolean).join(" ");
+      svg += '<polyline class="line' + on + '" points="' + pontos + '"/>' +
+        '<text class="end' + on + '" x="' + (m.l + w + 10) + '" y="' + (y(c.plano.cheio) + 4) + '">' + esc(c.nome) + "</text>";
     });
-    svg += '<g class="cursor" visibility="hidden"><line y1="' + m.t + '" y2="' + (m.t + h) + '"/><circle r="5"/></g>';
-    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Investimento diário total por semana nos três cenários. Os valores do cenário escolhido estão na tabela semanal.">' + svg + '</svg><div class="tip" hidden></div>';
+    svg += '<g class="cursor" visibility="hidden"><line y1="' + m.t + '" y2="' + (m.t + h) + '"/></g>';
+    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Investimento diário por semana da operação ' + esc(atual.nome) + ' nos três cenários. Os valores estão na tabela semanal.">' + svg + '</svg><div class="tip" hidden></div>';
 
     var cur = box.querySelector(".cursor"), tip = box.querySelector(".tip");
     box.onpointermove = function (e) {
@@ -167,58 +164,69 @@
       var i = Math.max(0, Math.min(semanas.length - 1, Math.round((px - m.l) / w * (semanas.length - 1))));
       cur.setAttribute("visibility", "visible");
       cur.setAttribute("transform", "translate(" + x(i) + ",0)");
-      cur.querySelector("circle").setAttribute("cy", y(atual.total[i]));
       tip.hidden = false;
-      tip.innerHTML = "<strong>Semana de " + data(semanas[i].ini) + "</strong>" + cenarios.slice().reverse().map(function (c) {
-        return "<span><i" + (c === atual ? ' class="on"' : "") + "></i>" + esc(c.nome) + "<b>" + brl0.format(c.total[i]) + "/dia</b></span>";
+      tip.innerHTML = "<strong>Semana de " + data(semanas[i].ini) + "</strong>" + atual.lista.slice().reverse().map(function (c) {
+        var v = c.plano.porDia[i];
+        return "<span><i" + (c.id === "base" ? ' class="on"' : "") + "></i>" + esc(c.nome) + "<b>" + (v ? brl0.format(v) + "/dia" : "—") + "</b></span>";
       }).join("");
       tip.style.left = Math.min(Math.max(0, x(i) + (x(i) > W / 2 ? -tip.offsetWidth - 14 : 14)), W - tip.offsetWidth) + "px";
     };
     box.onpointerleave = function () { cur.setAttribute("visibility", "hidden"); tip.hidden = true; };
   }
 
-  // ---------- tabelas da progressão ----------
-  $("ramp-head").innerHTML = '<tr><th scope="col">Operação</th><th scope="col" class="num">Diário inicial</th>' + meses.map(function (m) {
+  $("scenario-head").innerHTML = "<tr><td></td>" + cenarios.map(function (c) { return '<th scope="col">' + esc(c.nome) + "</th>"; }).join("") + "</tr>";
+  $("ramp-head").innerHTML = '<tr><th scope="col">Cenário</th><th scope="col" class="num">Diário inicial</th>' + meses.map(function (m) {
     return '<th scope="col" class="num">' + esc(m.nome) + "</th>";
   }).join("") + '<th scope="col" class="num">Trimestre</th><th scope="col" class="num">Diário máximo</th></tr>';
   $("week-head").innerHTML = colunas("R$ por dia", semanas, function (s) { return data(s.ini); });
 
-  function mostrarCenario(id) {
-    atual = cenarios.filter(function (x) { return x.id === id; })[0];
-    var c = atual;
+  function mostrarOperacao(j) {
+    var o = atual = ops[j];
 
-    $("ramp-body").innerHTML = ops.map(function (o, j) {
-      var p = c.planos[j];
-      return "<tr>" + nomeOp(o) + num(brl0.format(o.inicioDia) + "/dia" + sub(esc(o.origemInicio))) +
+    $("scenario-body").innerHTML = [
+      ["Retorno do funil inicial", function (c) { return "<strong>" + esc(c.retorno) + "</strong>" + sub(esc(c.perda)); }],
+      ["CPL", function () { return brl2.format(o.cpl); }],
+      ["Investimento no trimestre", function (c) { return "<strong>" + brl0.format(o.investimento * c.verba) + "</strong>" + sub(pct.format(c.verba) + " da meta da operação"); }],
+      ["Leads comprados", function (c) { return int.format(o.leads * c.verba); }],
+      ["Leads únicos", function (c) { return int.format(unicos(o) * c.verba); }],
+      ["Aumento do investimento diário", function (c) { return "Cerca de " + pct.format(c.plano.aumento) + " por semana" + sub("até " + data(semanas[c.plano.semanaCheia].ini)); }],
+      ["Diário máximo", function (c) { return brl0.format(c.plano.cheio) + "/dia"; }],
+      ["Diretriz", function (c) { return esc(c.acao); }]
+    ].map(function (l) {
+      return '<tr><th scope="row">' + esc(l[0]) + "</th>" + o.lista.map(function (c) { return "<td>" + l[1](c) + "</td>"; }).join("") + "</tr>";
+    }).join("");
+
+    $("ramp-body").innerHTML = o.lista.map(function (c) {
+      var p = c.plano;
+      return '<tr><th scope="row">' + esc(c.nome) + sub(pct.format(c.verba) + " da meta") + "</th>" +
+        num(brl0.format(o.inicioDia) + "/dia" + sub("a partir de " + data(semanas[o.semanaInicio - 1].ini))) +
         meses.map(function (m, i) { return num(brl0.format(verbaMes(p.porDia, i))); }).join("") +
         num("<strong>" + brl0.format(soma(meses, function (m) { return verbaMes(p.porDia, meses.indexOf(m)); })) + "</strong>" + sub(int.format(unicos(o) * c.verba) + " únicos")) +
-        num(p.viavel ? brl0.format(p.cheio) + "/dia" + sub("a partir de " + data(semanas[p.semanaCheia].ini)) : "Não atinge o previsto") + "</tr>";
+        num(brl0.format(p.cheio) + "/dia" + sub("a partir de " + data(semanas[p.semanaCheia].ini))) + "</tr>";
     }).join("");
-    $("ramp-foot").innerHTML = linhaTotal([brl0.format(c.total[0]) + "/dia"].concat(
-      meses.map(function (m, i) { return brl0.format(verbaMes(c.total, i)); }),
-      brl0.format(investimento * c.verba) + sub(int.format(leadsUnicos * c.verba) + " únicos"),
-      brl0.format(Math.max.apply(null, c.total)) + "/dia"));
+    $("ramp-origem").textContent = "Origem do diário inicial: " + o.origemInicio + ".";
 
-    $("week-body").innerHTML = ops.map(function (o, j) {
-      return '<tr><th scope="row">' + esc(o.nome) + "</th>" + c.planos[j].porDia.map(function (v) { return num(v ? int.format(v) : "—"); }).join("") + "</tr>";
+    $("week-body").innerHTML = o.lista.map(function (c) {
+      return '<tr><th scope="row">' + esc(c.nome) + "</th>" + c.plano.porDia.map(function (v) { return num(v ? int.format(v) : "—"); }).join("") + "</tr>";
     }).join("");
-    $("week-foot").innerHTML = linhaTotal(c.total.map(function (v) { return int.format(v); }));
 
-    setAll("[data-cenario]", c.nome);
-    document.querySelectorAll("#scenarios button").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.dataset.id === id));
+    setAll("span[data-op]", o.nome);
+    document.querySelectorAll("[data-op-botoes] button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.op) === j));
     });
     desenhar();
   }
 
-  $("scenarios").innerHTML = cenarios.map(function (c) {
-    return '<button type="button" data-id="' + esc(c.id) + '">' + esc(c.nome) + " · " + pct.format(c.verba) + " da meta</button>";
-  }).join("");
-  $("scenarios").addEventListener("click", function (e) {
-    var b = e.target.closest("button");
-    if (b) mostrarCenario(b.dataset.id);
+  document.querySelectorAll("[data-op-botoes]").forEach(function (grupo) {
+    grupo.innerHTML = ops.map(function (o, j) {
+      return '<button type="button" data-op="' + j + '">' + esc(o.nome) + " · " + esc(o.mercado) + "</button>";
+    }).join("");
+    grupo.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (b) mostrarOperacao(Number(b.dataset.op));
+    });
   });
-  mostrarCenario(plano.cenarioInicial);
+  mostrarOperacao(0);
   window.addEventListener("resize", desenhar);
 
   // ---------- KPIs e decisões ----------
@@ -229,8 +237,9 @@
 
   // ---------- canais ----------
   $("channels-body").innerHTML = linhas(plano.canais, ["canal", "papel", "teste"]);
-  $("dgen-steps").innerHTML = plano.dgenFases.map(function (f) {
-    return '<div><p class="when">' + esc(f.quando) + "</p><h4>" + esc(f.titulo) + "</h4><p>" + esc(f.texto) + "</p></div>";
+  $("stage-head").innerHTML = colunas("Operação", meses, function (m) { return esc(m.nome); });
+  $("stage-body").innerHTML = ops.map(function (o) {
+    return "<tr>" + nomeOp(o) + o.dgen.map(function (t) { return num(esc(t)); }).join("") + "</tr>";
   }).join("");
 
   // Mesma perda inicial por lead: CPL × (1 - tolerância) = CPL da DGEN × (1 - ganho da DGEN).
@@ -253,12 +262,12 @@
   }).join("");
 
   // ---------- operações e pendências ----------
-  $("ops").innerHTML = ops.map(function (o, j) {
+  $("ops").innerHTML = ops.map(function (o) {
     return '<article class="op-card c-top-' + esc(o.cor) + '"><p class="op-card-name">' + esc(o.nome) + " · " + esc(o.mercado) + "</p><h3>" + esc(o.foco) + "</h3>" +
       '<h4>Situação atual</h4><p>' + esc(o.hoje) + "</p><h4>Ações</h4><ul>" + itens(o.acoes) + "</ul>" +
       '<p class="watch"><strong>Ponto de atenção:</strong> ' + esc(o.atencao) + "</p>" +
-      "<dl>" + cenarios.map(function (c) {
-        return "<div><dt>" + esc(c.nome) + "</dt><dd>" + brl0.format(c.planos[j].cheio) + "/dia</dd></div>";
+      "<dl>" + o.lista.map(function (c) {
+        return "<div><dt>" + esc(c.nome) + "</dt><dd>" + brl0.format(c.plano.cheio) + "/dia</dd></div>";
       }).join("") + "</dl></article>";
   }).join("");
   $("fronts-body").innerHTML = linhas(plano.frentes, ["frente", "porque", "depende", "quando"]);

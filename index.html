@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=10">
+  <link rel="stylesheet" href="assets/css/style.css?v=11">
 
-  <script src="assets/js/data.js?v=10" defer></script>
-  <script src="assets/js/app.js?v=10" defer></script>
+  <script src="assets/js/data.js?v=11" defer></script>
+  <script src="assets/js/app.js?v=11" defer></script>
 </head>
 <body>
   <header class="hero">
@@ -46,15 +46,16 @@
     <section class="section" id="resumo" aria-labelledby="resumo-titulo">
       <div class="side">
         <h2 id="resumo-titulo">Resumo</h2>
-        <p>Foco em aumento de base, atingindo a meta de investimento com custo por lead estável e dentro de uma margem de perda aceitável. A busca é sempre pela menor perda possível.</p>
+        <p>Foco em aumento de base, atingindo a meta de investimento com custo por lead estável e dentro de uma margem de perda aceitável (ainda que o objetivo seja sempre a menor perda possível).</p>
       </div>
     </section>
 
     <section class="section" id="metas" aria-labelledby="metas-titulo">
       <div class="side">
         <h2 id="metas-titulo">Metas</h2>
-        <p>Metas definidas para o primeiro trimestre de 2027. O investimento mínimo aceitável corresponde a <span data-piso-pct>60%</span> da meta de cada operação.</p>
-        <p>Do total de leads comprados, <span data-unicos-pct>80%</span> devem ser únicos, ou seja, contatos que ainda não constam na base.</p>
+        <p>Esta seção apresenta as metas definidas para cada operação no primeiro trimestre de 2027. Elas são a referência para os cálculos de cenários, progressão e custo deste planejamento.</p>
+        <p>O investimento meta é o valor total previsto para a compra de leads no trimestre. O investimento mínimo corresponde a <span data-piso-pct>60%</span> desse valor e representa o menor resultado aceitável para cada operação.</p>
+        <p>O CPL (custo por lead) meta é o valor médio previsto para cada lead comprado. Do total de leads, <span data-unicos-pct>80%</span> devem ser únicos, ou seja, contatos que ainda não constam na base.</p>
       </div>
       <div class="content">
         <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela de metas por operação">
@@ -80,39 +81,51 @@
     <section class="section" id="cenarios" aria-labelledby="cenarios-titulo">
       <div class="side">
         <h2 id="cenarios-titulo">Cenários</h2>
-        <p>Os três cenários mantêm o CPL na meta. A diferença entre eles é o retorno do funil inicial, que depende de fatores externos à compra e determina quanto pode ser investido.</p>
-        <p>O <strong>funil inicial</strong> reúne a receita gerada no dia da compra: o ganho na queda (quiz e P1) e os e-mails automáticos do primeiro dia. O retorno mínimo aceitável é de <span data-tolerancia-pct>70%</span> do investimento.</p>
-        <p>Cada operação é avaliada separadamente, toda semana, com base na média de 7 dias desse retorno.</p>
+        <p>Os cenários indicam como o investimento de cada operação será conduzido de acordo com o resultado obtido ao longo do trimestre. As operações são independentes entre si: cada uma tem a própria meta, o próprio CPL e os próprios cenários.</p>
+        <p>Para cada operação foram definidos três cenários: Negativo, Padrão e Positivo. Nos três, o CPL permanece na meta, por ser o indicador controlado pela compra. O que diferencia os cenários é o retorno do funil inicial, que depende também de monetização e e-mail e determina quanto pode ser investido e em que velocidade.</p>
+        <p>O <strong>funil inicial</strong> reúne a receita gerada no dia da compra. Ela é composta pelo ganho na queda, que é a receita do quiz e da P1, e pelos e-mails automáticos enviados no primeiro dia. O retorno mínimo aceitável é de <span data-tolerancia-pct>70%</span> do valor investido, o que representa uma perda inicial de até 30%.</p>
+        <p>Esse retorno define o cenário da operação. Abaixo de 70%, a operação está no cenário Negativo, em que a perda ultrapassa o limite aceitável. Entre 70% e 80%, está no cenário Padrão, em que a perda é aceitável. Acima de 80%, está no cenário Positivo, que permite a progressão mais rápida do investimento.</p>
+        <p>A avaliação é semanal e individual, com base na média dos últimos 7 dias da operação. Dessa forma, uma operação pode estar no cenário Positivo enquanto outra está no Negativo.</p>
       </div>
       <div class="content">
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Comparação dos cenários">
+        <h3 class="subhead first">Selecione a operação</h3>
+        <div class="scenarios" data-op-botoes role="group" aria-label="Operação"></div>
+        <h3 class="subhead">Cenários · <span data-op></span></h3>
+        <p class="intro">A tabela apresenta o critério que define cada cenário da operação selecionada, os valores previstos para o trimestre e a diretriz a ser seguida.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Cenários da operação selecionada">
           <table class="goals compare"><thead id="scenario-head"></thead><tbody id="scenario-body"></tbody></table>
         </div>
-        <p class="hint">O investimento mínimo de 60%, a meta de 100% e o retorno mínimo de 70% são regras já definidas. O investimento de 80% no cenário Base, os retornos estimados e os percentuais de aumento semanal são propostas sujeitas a validação.</p>
+        <p class="hint">O investimento mínimo de 60%, a meta de 100% e as faixas de retorno do funil inicial são regras já definidas. O investimento de 80% no cenário Padrão, os prazos de progressão e as diretrizes são propostas sujeitas a validação. O percentual de aumento semanal é calculado para cada operação, de acordo com a sua meta e o seu investimento inicial.</p>
       </div>
     </section>
 
     <section class="section" id="progressao" aria-labelledby="progressao-titulo">
       <div class="side">
         <h2 id="progressao-titulo">Progressão do investimento</h2>
-        <p>Os três cenários partem do mesmo investimento diário na primeira semana de janeiro, período em que o volume costuma ser menor.</p>
-        <p>O investimento diário aumenta a cada semana até o valor necessário para cumprir o total previsto no cenário, aqui chamado de <strong>diário máximo</strong>. A partir desse ponto, permanece constante.</p>
-        <p>Selecione um cenário para atualizar o gráfico e as tabelas.</p>
+        <p>A progressão define quanto cada operação deve investir por dia, semana a semana, para cumprir o total previsto no trimestre. O aumento gradual permite verificar se o CPL se mantém na meta antes de cada novo aumento.</p>
+        <p>Os três cenários de uma operação partem do mesmo investimento diário. A velocidade do aumento depende do retorno do funil inicial: quanto melhor o cenário, mais rápida é a progressão.</p>
+        <p>No cenário Positivo, a operação atinge em meados de fevereiro o valor diário necessário para cumprir a meta do trimestre. No Padrão, em que a perda está dentro do limite aceitável, esse ponto é atingido no início de março. No Negativo, em que a perda está acima do limite, o aumento é mais gradual e se estende até o fim de março.</p>
+        <p>O valor mais alto previsto em cada cenário é chamado de <strong>diário máximo</strong>. Após atingi-lo, o investimento permanece constante até o fim do trimestre.</p>
       </div>
       <div class="content">
-        <div class="scenarios" id="scenarios" role="group" aria-label="Cenário de investimento"></div>
-        <h3 class="subhead first">Investimento diário total das quatro operações</h3>
+        <h3 class="subhead first">Selecione a operação</h3>
+        <div class="scenarios" data-op-botoes role="group" aria-label="Operação"></div>
+
+        <h3 class="subhead">Investimento diário · <span data-op></span></h3>
+        <p class="intro">O gráfico apresenta o investimento diário da operação selecionada em cada semana e compara os seus três cenários. Os valores são exibidos ao posicionar o cursor sobre o gráfico.</p>
         <div class="chart" id="ramp-chart"></div>
 
-        <h3 class="subhead">Investimento por mês · cenário <span data-cenario></span></h3>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento por mês e operação">
-          <table class="goals"><thead id="ramp-head"></thead><tbody id="ramp-body"></tbody><tfoot id="ramp-foot"></tfoot></table>
+        <h3 class="subhead">Investimento por mês · <span data-op></span></h3>
+        <p class="intro">A tabela apresenta quanto a operação deve investir em cada mês e no total do trimestre, por cenário. O diário inicial é o valor da primeira semana de operação. O diário máximo é o maior valor por dia previsto, acompanhado da data em que deve ser atingido.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento da operação por mês e cenário">
+          <table class="goals"><thead id="ramp-head"></thead><tbody id="ramp-body"></tbody></table>
         </div>
+        <p class="hint" id="ramp-origem"></p>
 
-        <h3 class="subhead">Investimento diário por semana · cenário <span data-cenario></span></h3>
-        <p class="intro">Valor diário previsto para cada semana, identificada pela data de início. Serve de referência para acompanhar o ritmo de cada operação.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento diário por semana e operação">
-          <table class="goals weeks"><thead id="week-head"></thead><tbody id="week-body"></tbody><tfoot id="week-foot"></tfoot></table>
+        <h3 class="subhead">Investimento diário por semana · <span data-op></span></h3>
+        <p class="intro">A tabela detalha o valor diário previsto para cada semana, identificada pela data de início. A comparação entre o valor previsto e o realizado indica se a operação está no ritmo necessário para cumprir a sua meta.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento diário da operação por semana e cenário">
+          <table class="goals weeks"><thead id="week-head"></thead><tbody id="week-body"></tbody></table>
         </div>
       </div>
     </section>
@@ -120,9 +133,12 @@
     <section class="section" id="kpis" aria-labelledby="kpis-titulo">
       <div class="side">
         <h2 id="kpis-titulo">KPIs e critérios de decisão</h2>
-        <p>Separar os indicadores controlados pela compra dos que dependem de outras áreas evita alterar campanhas eficientes por causa de uma queda de retorno com outra origem.</p>
+        <p>Esta seção define os indicadores que serão acompanhados e como cada um influencia a decisão de aumentar ou não o investimento.</p>
+        <p>Os indicadores foram separados entre os que a compra controla e os que dependem de outras áreas, como monetização e retenção. Essa distinção evita alterar campanhas eficientes quando a queda de retorno tem origem em outra etapa do funil. Os critérios são aplicados a cada operação de forma independente.</p>
       </div>
       <div class="content">
+        <h3 class="subhead first">Indicadores acompanhados</h3>
+        <p class="intro">Para cada indicador, a tabela apresenta o que ele mede, qual é o nível de controle da compra sobre o resultado e o valor de referência adotado neste planejamento.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="KPIs">
           <table class="goals text">
             <thead><tr><th scope="col">KPI</th><th scope="col">O que mede</th><th scope="col">Controle</th><th scope="col">Referência</th></tr></thead>
@@ -130,7 +146,7 @@
           </table>
         </div>
         <h3 class="subhead">Critérios para aumentar o investimento</h3>
-        <p class="intro">Os critérios devem ser avaliados na ordem apresentada, aplicando-se o primeiro que corresponder à situação da operação.</p>
+        <p class="intro">Antes de cada aumento semanal, a situação da operação deve ser comparada com os quatro critérios abaixo, na ordem apresentada. Aplica-se o primeiro que corresponder ao momento da operação. Para cada critério, são indicadas a interpretação do resultado e a ação recomendada.</p>
         <ol class="points decisions" id="decisions"></ol>
         <p class="hint">A variação de 10% usada para definir o CPL estável é uma proposta sujeita a validação.</p>
       </div>
@@ -139,10 +155,13 @@
     <section class="section" id="canais" aria-labelledby="canais-titulo">
       <div class="side">
         <h2 id="canais-titulo">Display e DGEN</h2>
-        <p>A compra atual está concentrada em display, canal com resultado mais estável. A DGEN (Demand Gen, tipo de campanha do Google Ads que inclui Gmail e Shorts) permite ampliar o volume, com maior oscilação de resultado.</p>
-        <p>A conta principal é reservada às campanhas estáveis. Os testes são realizados em contas separadas.</p>
+        <p>Esta seção descreve a função de cada canal na compra de leads e como a DGEN será incorporada ao investimento ao longo do trimestre.</p>
+        <p>Atualmente, a compra está concentrada em display, formato de anúncios exibidos em sites e aplicativos parceiros do Google. É o canal com resultado mais estável. A DGEN (Demand Gen) é o tipo de campanha do Google Ads que inclui Gmail e Shorts. Ela permite ampliar o volume de leads, mas apresenta maior oscilação de resultado.</p>
+        <p>Por esse motivo, a conta principal é reservada às campanhas estáveis, e os testes são realizados em contas separadas. Dessa forma, uma variação nos testes não compromete o volume principal.</p>
       </div>
       <div class="content">
+        <h3 class="subhead first">Função dos canais</h3>
+        <p class="intro">A tabela apresenta a função de cada canal no planejamento e a orientação para o seu uso durante o trimestre.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Canais de compra">
           <table class="goals text">
             <thead><tr><th scope="col">Canal</th><th scope="col">Função</th><th scope="col">Diretriz</th></tr></thead>
@@ -150,7 +169,8 @@
           </table>
         </div>
         <h3 class="subhead">CPL máximo em DGEN</h3>
-        <p class="intro">Como o retorno da DGEN tende a ser menor, o custo por lead também precisa ser menor. A tabela indica o CPL em que a perda inicial por lead se iguala à do display na meta. Abaixo desse valor, a compra em DGEN é vantajosa.</p>
+        <p class="intro">O CPL máximo é o maior valor que pode ser pago por um lead em DGEN sem que a perda inicial seja maior do que a do display. Como o retorno da DGEN tende a ser menor, o custo por lead também precisa ser menor para compensar essa diferença.</p>
+        <p class="intro">A tabela apresenta esse limite para três níveis de retorno. Quando o CPL obtido fica abaixo do valor indicado, a compra em DGEN é vantajosa para a operação.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="CPL máximo em DGEN">
           <table class="goals"><thead id="dgen-head"></thead><tbody id="dgen-body"></tbody></table>
         </div>
@@ -160,7 +180,11 @@
           <p>A participação da DGEN também afeta a média da operação. Com 20% do investimento em DGEN e retorno de 50%, o display precisa alcançar 75% para que a operação mantenha 70%.</p>
         </div>
         <h3 class="subhead">Etapas de entrada da DGEN</h3>
-        <div class="steps" id="dgen-steps"></div>
+        <p class="intro">A DGEN será incorporada de forma gradual e em ritmo próprio para cada operação. A tabela indica a participação máxima da DGEN no investimento da operação em cada mês.</p>
+        <p class="intro">A participação só aumenta quando o CPL fica abaixo do máximo indicado na tabela anterior, a taxa de leads únicos é igual ou superior à do display e a operação mantém 70% de retorno no funil inicial. Em caso de queda, a DGEN é a primeira a ser reduzida.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Participação da DGEN por operação e mês">
+          <table class="goals"><thead id="stage-head"></thead><tbody id="stage-body"></tbody></table>
+        </div>
         <p class="hint">As participações mensais são propostas sujeitas a validação.</p>
       </div>
     </section>
@@ -168,12 +192,13 @@
     <section class="section" id="unicos" aria-labelledby="unicos-titulo">
       <div class="side">
         <h2 id="unicos-titulo">Leads únicos</h2>
-        <p>Lead único é o contato que ainda não consta na base. É ele que amplia a base e gera receita adicional nos e-mails.</p>
-        <p>Por isso, o CPL deve ser analisado em conjunto com a taxa de leads únicos: quanto maior a duplicidade, maior o custo real de cada lead novo.</p>
+        <p>Lead único é o contato que ainda não consta na base. É esse contato que amplia a base e gera receita adicional nos e-mails. Quando um contato já existente é comprado novamente, o valor é investido sem que a base cresça.</p>
+        <p>Por isso, o CPL não deve ser analisado isoladamente: quanto maior a duplicidade, maior o custo real de cada lead novo. A meta é que <span data-unicos-pct>80%</span> dos leads comprados sejam únicos.</p>
+        <p>Esta seção apresenta como acompanhar essa taxa, qual é o impacto de uma queda no custo e quais ações contribuem para mantê-la.</p>
       </div>
       <div class="content">
         <h3 class="subhead first">Acompanhamento diário</h3>
-        <p class="intro">Os indicadores devem ser analisados por operação, campanha e canal, já que a média geral pode ocultar campanhas com alta duplicidade.</p>
+        <p class="intro">Três indicadores devem ser verificados todos os dias. A análise precisa ser feita por operação, campanha e canal, já que a média geral pode ocultar campanhas com alta duplicidade. O sinal de alerta indica quando é necessário investigar a causa.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Indicadores de leads únicos">
           <table class="goals text">
             <thead><tr><th scope="col">Indicador</th><th scope="col">Cálculo</th><th scope="col">Sinal de alerta</th></tr></thead>
@@ -182,12 +207,12 @@
         </div>
         <p class="hint">Os limites de 3 dias e de 10% são propostas sujeitas a validação.</p>
         <h3 class="subhead">Impacto da taxa de únicos no custo</h3>
-        <p class="intro">Custo de cada lead único com o CPL na meta. Na Alemanha, com taxa próxima de 50%, o custo por lead único equivale ao dobro do CPL.</p>
+        <p class="intro">O custo por lead único é o valor investido dividido apenas pelos leads novos. A tabela apresenta quanto esse custo aumenta à medida que a taxa de únicos diminui, considerando o CPL na meta. Na Alemanha, com taxa próxima de 50%, cada lead único custa o dobro do CPL.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Custo por lead único conforme a taxa de únicos">
           <table class="goals"><thead id="unique-head"></thead><tbody id="unique-body"></tbody></table>
         </div>
         <h3 class="subhead">Ações para manter a taxa</h3>
-        <p class="intro">Cada causa de duplicidade exige uma correção específica, e parte delas depende de outras áreas.</p>
+        <p class="intro">A duplicidade pode ter origens diferentes, e cada uma exige uma correção específica. A tabela relaciona as causas mais prováveis, a ação recomendada e a área da qual a correção depende.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Causas de duplicidade e correções">
           <table class="goals text keep">
             <thead><tr><th scope="col">Causa provável</th><th scope="col">Ação</th><th scope="col">Depende de</th></tr></thead>
@@ -200,8 +225,9 @@
     <section class="section" id="operacoes" aria-labelledby="operacoes-titulo">
       <div class="side">
         <h2 id="operacoes-titulo">Plano por operação</h2>
-        <p>Cada operação tem uma prioridade a resolver antes do aumento de investimento.</p>
-        <p>Ao final de cada quadro está o investimento diário máximo previsto em cada cenário.</p>
+        <p>Esta seção detalha a situação de cada operação e as ações previstas para o trimestre. Cada quadro apresenta a prioridade da operação, a situação atual, as ações recomendadas e o principal ponto de atenção.</p>
+        <p>A prioridade indicada no título de cada quadro deve ser resolvida antes do aumento de investimento, para que a operação não amplie o problema junto com o volume.</p>
+        <p>Ao final de cada quadro está o investimento diário máximo previsto em cada cenário, ou seja, o valor por dia que a operação precisa alcançar.</p>
       </div>
       <div class="content"><div class="ops" id="ops"></div></div>
     </section>
@@ -209,7 +235,8 @@
     <section class="section" id="pendencias" aria-labelledby="frentes-titulo">
       <div class="side">
         <h2 id="frentes-titulo">Pendências</h2>
-        <p>Pontos que dependem de outras áreas ou de definições externas às campanhas. Os prazos são propostas sujeitas a validação.</p>
+        <p>Esta seção reúne os pontos que podem impedir ou atrasar o cumprimento do planejamento e que não são resolvidos apenas dentro das campanhas.</p>
+        <p>Para cada pendência, a tabela indica o impacto na operação, a área da qual a solução depende e o prazo sugerido. Os prazos são propostas sujeitas a validação.</p>
       </div>
       <div class="content">
         <div class="table-wrap" tabindex="0" role="region" aria-label="Pendências e dependências">

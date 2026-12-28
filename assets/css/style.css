@@ -59,6 +59,7 @@ h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 700; line-hei
 .subhead { margin: 44px 0 12px; font-size: 1.25rem; }
 .subhead.first { margin-top: 0; }
 .intro { max-width: 72ch; margin-bottom: 18px; color: var(--suave); }
+.intro:has(+ .intro) { margin-bottom: 8px; }
 .hint { max-width: 85ch; margin-top: 14px; font-size: 14px; color: var(--suave); }
 
 /* ---------- Tabelas ---------- */
@@ -97,7 +98,6 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 
 .op-dot { display: inline-block; width: 10px; height: 10px; margin-right: 10px; }
 .op-market { display: block; margin-left: 20px; font-size: 13px; font-weight: 400; color: var(--suave); }
-.tag { white-space: nowrap; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--verde); }
 .ref { margin-left: 2px; font-size: 11px; font-weight: 600; color: var(--roxo); }
 
 .c-verde { background: var(--verde); }
@@ -122,12 +122,6 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .decisions p { color: var(--suave); }
 .decisions .do { color: var(--grafite); font-weight: 600; }
 
-/* ---------- Etapas da DGEN ---------- */
-
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-.steps > div { padding-top: 14px; border-top: 4px solid var(--verde); }
-.steps .when { font-size: 14px; color: var(--suave); }
-.steps h4 { margin: 2px 0 8px; font-size: 1.125rem; }
 
 .box { margin-top: 20px; padding: 24px 28px; color: var(--papel); background: var(--grafite); }
 .box h3 { margin-bottom: 10px; font-size: 1.125rem; color: var(--verde); }
@@ -152,7 +146,6 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .chart .end { font-size: 14px; }
 .chart .end.on { font-weight: 700; fill: var(--grafite); }
 .chart .cursor line { stroke: var(--grafite); }
-.chart .cursor circle { fill: var(--roxo); stroke: var(--papel); stroke-width: 2; }
 .tip { position: absolute; top: 8px; width: 220px; padding: 12px 14px; font-size: 14px; color: var(--papel); background: var(--grafite); pointer-events: none; }
 .tip strong { display: block; margin-bottom: 6px; }
 .tip span { display: flex; align-items: center; gap: 8px; }
@@ -189,7 +182,7 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
   .section { padding: 48px 0; }
   .side h2 { font-size: 2rem; }
   .wrap { padding: 0 16px; }
-  .ops, .steps { grid-template-columns: minmax(0, 1fr); }
+  .ops { grid-template-columns: minmax(0, 1fr); }
   .points li, .decisions li { grid-template-columns: 34px minmax(0, 1fr); }
   .points li > * + * { grid-column: 2; }
   .goals.text tbody th { white-space: normal; }
