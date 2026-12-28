@@ -108,8 +108,6 @@ table.goals { width: 100%; min-width: 760px; border-collapse: collapse; font-var
 .goals.weeks th:first-child { padding-left: 16px; }
 .goals.weeks th:last-child, .goals.weeks td:last-child { padding-right: 16px; }
 
-table.goals.stages { min-width: 940px; }
-.goals.stages .pause > * { padding-top: 9px; padding-bottom: 9px; font-size: 14px; font-weight: 400; color: var(--suave); background: #f4f4f4; }
 
 .op-dot { display: inline-block; width: 10px; height: 10px; margin-right: 10px; }
 .op-market { display: block; margin-left: 20px; font-size: 13px; font-weight: 400; color: var(--suave); }
@@ -145,24 +143,32 @@ table.goals.stages { min-width: 940px; }
 .box p + p { margin-top: 12px; }
 
 /* ---------- Progressão ---------- */
-.chart { position: relative; height: 340px; }
+.scenarios { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 20px; }
+.scenarios button { padding: 8px 18px; border: 1px solid var(--grafite); border-radius: 999px; font: 600 15px/1.3 var(--fonte); color: var(--grafite); background: transparent; cursor: pointer; }
+.scenarios button:hover { background: #ececec; }
+.scenarios button[aria-pressed="true"] { color: var(--branco); background: var(--roxo); border-color: var(--roxo); }
+
+.chart { position: relative; height: 380px; }
+.chart .hold { fill: #ececec; }
+.chart .step { font-weight: 700; fill: var(--roxo); }
+.chart .mark { font-size: 14px; font-weight: 700; fill: var(--grafite); stroke: var(--papel); stroke-width: 4; paint-order: stroke; }
+.steps-wrap { margin-top: 24px; }
+.step-n { display: inline-block; width: 26px; color: var(--roxo); }
+.goals.steps .cell-sub { font-weight: 400; }
+.goals.steps th .cell-sub { padding-left: 30px; }
+.chart .other { stroke: var(--papel); stroke-width: 4; paint-order: stroke; }
+.goals.steps .pause { background: #f2f2f2; }
 .chart svg { display: block; }
 .chart text { font: 13px var(--fonte); fill: var(--suave); }
 .chart .grid { stroke: var(--linha); }
 .chart .line { fill: none; stroke: #a3a3a3; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart .line.on { stroke: var(--roxo); stroke-width: 3; }
 .chart .stop { fill: #a3a3a3; stroke: var(--papel); stroke-width: 2; }
-.chart .goal { fill: var(--papel); stroke: #a3a3a3; stroke-width: 3; }
-.chart .goal.on { stroke: var(--roxo); }
 .chart .stop.on { fill: var(--roxo); }
-.chart .end { font-size: 14px; }
-.chart .end.on { font-weight: 700; fill: var(--grafite); }
 .chart .cursor line { stroke: var(--grafite); }
-.tip { position: absolute; top: 8px; width: 220px; padding: 12px 14px; font-size: 14px; color: var(--papel); background: var(--grafite); pointer-events: none; }
+.tip { position: absolute; top: 48px; width: 270px; padding: 12px 14px; font-size: 14px; color: var(--papel); background: var(--grafite); pointer-events: none; }
 .tip strong { display: block; margin-bottom: 6px; }
 .tip span { display: flex; align-items: center; gap: 8px; }
-.tip i { width: 14px; height: 3px; background: #a3a3a3; }
-.tip i.on { background: #a58cf2; }
 .tip b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---------- Metas da operação ---------- */

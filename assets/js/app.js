@@ -13,6 +13,8 @@
   var int = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
   var pct = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
 
+  var pct1 = new Intl.NumberFormat("pt-BR", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -68,6 +70,15 @@
   // Número do dia no trimestre (0 = primeiro dia).
   function dia(iso) { return Math.round((new Date(iso + "T12:00:00") - new Date(plano.inicio + "T12:00:00")) / 864e5); }
 
+  // Arredonda as durações para dias inteiros, com pelo menos 1 dia cada, sem alterar o total.
+  function diasInteiros(lista) {
+    var n = lista.map(function (v) { return Math.max(1, Math.floor(v)); });
+    var falta = Math.round(soma(lista, Number)) - soma(n, Number);
+    lista.map(function (v, i) { return { i: i, resto: v - n[i] }; }).sort(function (a, b) { return b.resto - a.resto; })
+      .slice(0, Math.max(0, falta)).forEach(function (x) { n[x.i]++; });
+    return n;
+  }
+
   // Investimento de cada dia do trimestre. O aumento passa por faixas da meta diária: rápido no início, mais lento
   // nos valores altos, com dias estáveis entre uma faixa e outra.
   // O diário máximo é o que fecha o total do cenário (verba) no prazo (metaEm). As faixas são sempre calculadas sobre a meta
@@ -76,7 +87,7 @@
     var r = Object.assign({}, regras, o.regras);
     var inicio = (o.semanaInicio - 1) * 7, fim = dia(c.metaEm), alvo = o.investimento * c.verba;
 
-    function montar(max) {
+    function montar(max, duracoes) {
       var ref = meta || max, de = o.inicioDia, etapas = [], peso = 0;
       r.faixas.forEach(function (f, k) {
         var ate = k === r.faixas.length - 1 ? max : Math.min(max, f.ate * ref);
@@ -86,9 +97,9 @@
         de = ate;
       });
       var livres = fim - inicio - (etapas.length - 1) * r.diasEstaveis, t = inicio;
-      etapas.forEach(function (e) {
-        e.ini = t;
-        e.fim = t + livres * e.peso / peso;
+      etapas.forEach(function (e, i) {
+        e.ini = t; // último dia no valor anterior; o aumento começa no dia seguinte
+        e.fim = t + (duracoes ? duracoes[i] : livres * e.peso / peso);
         t = e.fim + r.diasEstaveis;
       });
       var dias = [];
@@ -103,12 +114,18 @@
       return { dias: dias, etapas: etapas, cheio: max, inicio: inicio, fim: fim };
     }
 
-    var min = o.inicioDia, max = o.inicioDia * 50;
-    for (var n = 0; n < 60; n++) {
-      var meio = (min + max) / 2;
-      if (soma(montar(meio).dias, Number) < alvo) min = meio; else max = meio;
+    function resolver(min, max, duracoes) {
+      for (var n = 0; n < 60; n++) {
+        var meio = (min + max) / 2;
+        if (soma(montar(meio, duracoes).dias, Number) < alvo) min = meio; else max = meio;
+      }
+      return montar(max, duracoes);
     }
-    return montar(max);
+
+    // Primeiro acha a duração ideal de cada etapa; depois arredonda para dias inteiros e recalcula o diário máximo.
+    var ideal = resolver(o.inicioDia, o.inicioDia * 50), ultima = ideal.etapas[ideal.etapas.length - 1];
+    var duracoes = diasInteiros(ideal.etapas.map(function (e) { return e.fim - e.ini; }));
+    return resolver(Math.max(ideal.cheio * 0.9, ultima.de * 1.0001), Math.min(ideal.cheio * 1.1, meta ? r.faixas[ultima.faixa].ate * meta : Infinity), duracoes);
   }
 
   // Cada operação é independente: parte dos valores comuns e aceita ajustes próprios em operacoes[].cenarios.
@@ -265,59 +282,98 @@
     return [1, 2, 5, 10].map(function (k) { return k * base; }).filter(function (p) { return p * 5 >= max; })[0];
   }
 
+  // ---------- gráfico com os períodos do cenário selecionado ----------
+  var ativo = "positivo";
+
+  // Períodos de um cenário, em ordem: aumento, estabilização, aumento... até a manutenção final.
+  function periodos(c) {
+    var lista = [], etapas = c.plano.etapas;
+    etapas.forEach(function (e, i) {
+      var prox = etapas[i + 1];
+      lista.push({ sobe: true, ini: i ? e.ini + 1 : e.ini, fim: e.fim, de: e.de, ate: e.ate, aumentos: e.fim - e.ini });
+      lista.push({ final: !prox, ini: e.fim + 1, fim: prox ? prox.ini : diasTotal - 1, de: e.ate, ate: e.ate });
+    });
+    return lista;
+  }
+
   function desenhar() {
-    var box = $("ramp-chart"), W = box.clientWidth, H = 340;
-    var m = { t: 24, r: 20, b: 44, l: 56 }, w = W - m.l - m.r, h = H - m.t - m.b;
-    var maior = atual.metaDiaria;
-    var p = passo(maior), topo = Math.ceil(maior / p) * p;
+    var box = $("ramp-chart"), W = box.clientWidth, H = 380, largo = W >= 640;
+    var m = { t: 40, r: 20, b: 34, l: 56 }, w = W - m.l - m.r, h = H - m.t - m.b;
+    var p = passo(atual.metaDiaria), topo = Math.ceil(atual.metaDiaria / p) * p;
+    var sel = atual.lista.filter(function (c) { return c.id === ativo; })[0];
     function x(d) { return m.l + w * d / (diasTotal - 1); }
     function y(v) { return m.t + h * (1 - v / topo); }
+    function rotulo(d, v, texto) {
+      var px = x(d), fim = px + 70 > W;
+      return '<text class="mark" text-anchor="' + (fim ? "end" : "middle") + '" x="' + (fim ? W - 4 : px) + '" y="' + (y(v) - 14) + '">' + texto + "</text>";
+    }
     var svg = "";
+    periodos(sel).forEach(function (s, i) {
+      var a = x(s.sobe && !i ? s.ini : s.ini - 1), b = x(s.fim);
+      if (!s.sobe) svg += '<rect class="hold" x="' + a + '" y="' + (m.t - 12) + '" width="' + (b - a) + '" height="' + (h + 12) + '"/>';
+      svg += '<text class="step" text-anchor="middle" x="' + (a + b) / 2 + '" y="' + (m.t - 20) + '">' + (i + 1) + "</text>";
+    });
     for (var g = 0; g <= topo; g += p) {
       svg += '<line class="grid" x1="' + m.l + '" x2="' + (m.l + w) + '" y1="' + y(g) + '" y2="' + y(g) + '"/>' +
         '<text x="' + (m.l - 10) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + int.format(g) + "</text>";
     }
     semanas.forEach(function (s, i) {
-      if (W < 640 && i % 3) return;
-      svg += '<text x="' + x(s.ini) + '" y="' + (H - 20) + '" text-anchor="middle">' + data(s.ini) + "</text>";
+      if (!largo && i % 3) return;
+      svg += '<text x="' + x(s.ini) + '" y="' + (H - 10) + '" text-anchor="middle">' + data(s.ini) + "</text>";
     });
-    atual.lista.forEach(function (c) {
-      var on = c.verba === 1 ? " on" : "";
-      var pontos = c.plano.dias.map(function (v, d) { return v ? x(d) + "," + y(v) : ""; }).filter(Boolean).join(" ");
-      svg += '<polyline class="line' + on + '" points="' + pontos + '"/>' +
-        c.plano.etapas.slice(0, -1).map(function (e) {
-          return '<circle class="stop' + on + '" cx="' + x((c.plano.etapas[c.plano.etapas.indexOf(e) + 1].ini + e.fim) / 2) + '" cy="' + y(e.ate) + '" r="5"/>';
-        }).join("") +
-        '<circle class="goal' + on + '" cx="' + x(c.plano.fim) + '" cy="' + y(c.plano.cheio) + '" r="5"/>' +
-        '<text class="end' + on + '" text-anchor="' + (x(c.plano.fim) + 64 > W ? "end" : "middle") + '" x="' + (x(c.plano.fim) + 64 > W ? W - 4 : x(c.plano.fim)) +
-        '" y="' + (y(c.plano.cheio) - 14) + '">' + esc(c.nome) + " · " + data(c.plano.fim) + "</text>";
+    atual.lista.filter(function (c) { return c !== sel; }).concat(sel).forEach(function (c) {
+      var on = c === sel ? " on" : "";
+      svg += '<polyline class="line' + on + '" points="' + c.plano.dias.map(function (v, d) { return v ? x(d) + "," + y(v) : ""; }).filter(Boolean).join(" ") + '"/>';
+      if (!on) {
+        svg += '<text class="other" text-anchor="end" x="' + (m.l + w) + '" y="' + (y(c.plano.cheio) - 9) + '">' + esc(c.nome) + "</text>";
+        return;
+      }
+      c.plano.etapas.forEach(function (e, i) {
+        var ultima = i === c.plano.etapas.length - 1;
+        svg += '<circle class="stop on" cx="' + x(e.fim) + '" cy="' + y(e.ate) + '" r="5"/>';
+        if (largo || ultima) svg += rotulo(e.fim, e.ate, brl0.format(e.ate));
+      });
     });
     svg += '<g class="cursor" visibility="hidden"><line y1="' + m.t + '" y2="' + (m.t + h) + '"/></g>';
-    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Investimento diário da operação ' + esc(atual.nome) + ' nos três cenários. Os valores estão na tabela semanal.">' + svg + '</svg><div class="tip" hidden></div>';
+    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Investimento diário da operação ' + esc(atual.nome) + ' no cenário ' + esc(sel.nome) + ', comparado aos demais. Os períodos estão na tabela abaixo.">' + svg + '</svg><div class="tip" hidden></div>';
 
     var cur = box.querySelector(".cursor"), tip = box.querySelector(".tip");
     box.onpointermove = function (e) {
       var px = e.clientX - box.getBoundingClientRect().left;
       var i = Math.max(0, Math.min(diasTotal - 1, Math.round((px - m.l) / w * (diasTotal - 1))));
+      var v = sel.plano.dias[i], antes = sel.plano.dias[i - 1];
       cur.setAttribute("visibility", "visible");
       cur.setAttribute("transform", "translate(" + x(i) + ",0)");
       tip.hidden = false;
-      tip.innerHTML = "<strong>" + data(i) + "</strong>" + atual.lista.slice().reverse().map(function (c) {
-        var v = c.plano.dias[i];
-        return "<span><i" + (c.verba === 1 ? ' class="on"' : "") + "></i>" + esc(c.nome) + "<b>" + (v ? brl0.format(v) + "/dia" : "—") + "</b></span>";
-      }).join("");
+      tip.innerHTML = "<strong>" + data(i) + " · " + esc(sel.nome) + "</strong>" + (!v ? "Sem investimento" :
+        "<span>Investimento<b>" + brl0.format(v) + "</b></span><span>Aumento no dia<b>" + (antes && v - antes > 0.5 ? "+ " + brl0.format(v - antes) + " (" + pct1.format(v / antes - 1) + ")" : "—") + "</b></span>");
       tip.style.left = Math.min(Math.max(0, x(i) + (x(i) > W / 2 ? -tip.offsetWidth - 14 : 14)), W - tip.offsetWidth) + "px";
     };
     box.onpointerleave = function () { cur.setAttribute("visibility", "hidden"); tip.hidden = true; };
+
+    $("scenario-buttons").innerHTML = atual.lista.slice().reverse().map(function (c) {
+      return '<button type="button" data-cenario="' + c.id + '" aria-pressed="' + (c === sel) + '">' + esc(c.nome) + "</button>";
+    }).join("");
+    $("steps-body").innerHTML = periodos(sel).map(function (s, i) {
+      var n = s.fim - s.ini + 1;
+      return "<tr" + (s.sobe ? "" : ' class="pause"') + '><th scope="row"><span class="step-n">' + (i + 1) + "</span> " + data(s.ini) + " a " + data(s.fim) + sub(n + (n > 1 ? " dias" : " dia")) + "</th>" +
+        "<td>" + (s.sobe ? "Aumentar todos os dias" : s.final ? "Manter até o fim do trimestre" : "Manter e verificar os indicadores") + "</td>" +
+        num((s.sobe ? "De " + brl0.format(s.de) + " a <strong>" + brl0.format(s.ate) + "</strong>" : "<strong>" + brl0.format(s.ate) + "</strong>") + sub((s.sobe ? "chega a " : "") + pct.format(s.ate / atual.metaDiaria) + " da meta diária")) +
+        num(s.sobe ? "<strong>+ " + brl0.format((s.ate - s.de) / s.aumentos) + " por dia</strong>" + sub("média de " + pct1.format(Math.pow(s.ate / s.de, 1 / s.aumentos) - 1) + " ao dia") : "Sem aumento") + "</tr>";
+    }).join("");
   }
+  $("scenario-buttons").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    ativo = b.dataset.cenario;
+    desenhar();
+    $("scenario-buttons").querySelector('[aria-pressed="true"]').focus();
+  });
 
   $("scenario-head").innerHTML = cabecaCenarios;
   $("ramp-head").innerHTML = '<tr><th scope="col">Cenário</th><th scope="col" class="num">Diário inicial</th>' + meses.map(function (m) {
     return '<th scope="col" class="num">' + esc(m.nome) + "</th>";
   }).join("") + '<th scope="col" class="num">Trimestre</th><th scope="col" class="num">Diário máximo</th></tr>';
-  $("stages-head").innerHTML = '<tr><th scope="col">Etapa</th><th scope="col" class="num">Investimento diário</th><th scope="col">Ritmo</th>' + cenarios.map(function (c) {
-    return '<th scope="col" class="num">' + esc(c.nome) + "</th>";
-  }).join("") + "</tr>";
   $("week-head").innerHTML = colunas("R$ por dia", semanas, function (s) { return data(s.ini); });
   ["dgen-head", "stage-head", "unique-head"].forEach(function (id) { $("op-" + id).innerHTML = $(id).innerHTML; });
 
@@ -350,31 +406,6 @@
       ["Diário máximo", function (c) { return "<strong>" + brl0.format(c.plano.cheio) + "/dia</strong>" + sub("atingido em " + data(c.plano.fim)); }],
       ["Diretriz", function (c) { return esc(c.acao); }]
     ], o.lista);
-
-    // Etapas: cada faixa de aumento e o período estável que vem depois dela.
-    var proprias = Object.assign({}, regras, o.regras), faixas = proprias.faixas, estaveis = proprias.diasEstaveis;
-    function limite(k) { return k === faixas.length - 1 ? o.metaDiaria : faixas[k].ate * o.metaDiaria; }
-    function etapa(c, k) { return c.plano.etapas.filter(function (e) { return e.faixa === k; })[0]; }
-    function seguinte(c, e) { return c.plano.etapas[c.plano.etapas.indexOf(e) + 1]; }
-    function periodo(a, b) { return data(a) + " a " + data(b); }
-    $("stages-body").innerHTML = faixas.map(function (f, k) {
-      var de = k ? limite(k - 1) : o.inicioDia;
-      var linha = '<tr><th scope="row">' + esc(f.nome) + "</th>" + num(brl0.format(de) + " a " + brl0.format(limite(k))) + "<td>" + esc(f.descricao) + "</td>" +
-        o.lista.map(function (c) {
-          var e = etapa(c, k);
-          if (!e) return num("Não atinge");
-          var ultimo = seguinte(c, e) ? Math.ceil(e.fim) - 1 : c.plano.fim;
-          var ini = k && e.ini !== c.plano.inicio ? Math.ceil(e.ini - estaveis) + estaveis : e.ini;
-          return num(periodo(ini, ultimo) + (e.ate < limite(k) - 1 ? sub("até " + brl0.format(e.ate) + "/dia") : ""));
-        }).join("") + "</tr>";
-      if (k === faixas.length - 1) return linha;
-      return linha + '<tr class="pause"><th scope="row">Estabilização</th>' + num(brl0.format(limite(k)) + "/dia") + "<td>Sem aumento</td>" + o.lista.map(function (c) {
-        var e = etapa(c, k);
-        if (!e || !seguinte(c, e)) return num("—");
-        var d = Math.ceil(e.fim);
-        return num(periodo(d, d + estaveis - 1));
-      }).join("") + "</tr>";
-    }).join("");
 
     $("ramp-body").innerHTML = o.lista.map(function (c) {
       var p = c.plano;
@@ -474,7 +505,8 @@
   abrir();
   // As fontes podem mudar a altura do texto depois da abertura: reposiciona a seção de um link direto.
   if (document.fonts && location.hash.indexOf("/") > 0) {
-    var posicao = window.scrollY;
-    document.fonts.ready.then(function () { if (Math.abs(window.scrollY - posicao) < 2) abrir(); });
+    var mexeu = false;
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { window.addEventListener(t, function () { mexeu = true; }, { once: true, passive: true }); });
+    document.fonts.ready.then(function () { if (!mexeu) abrir(); });
   }
 })();

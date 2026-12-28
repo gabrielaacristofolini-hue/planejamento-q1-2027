@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=18">
+  <link rel="stylesheet" href="assets/css/style.css?v=19">
 
-  <script src="assets/js/data.js?v=18" defer></script>
-  <script src="assets/js/app.js?v=18" defer></script>
+  <script src="assets/js/data.js?v=19" defer></script>
+  <script src="assets/js/app.js?v=19" defer></script>
 </head>
 <body>
   <header class="hero">
@@ -233,20 +233,18 @@
         <h2 id="op-progressao-titulo">Progressão do investimento</h2>
         <p>A progressão define quanto a operação deve investir por dia, semana a semana, para cumprir o investimento previsto em cada cenário. Os três cenários partem de <span data-v="inicio"></span> por dia em <span data-v="dataInicio"></span>. Quanto melhor o retorno do funil inicial, mais rápida é a progressão.</p>
         <p>No cenário Positivo, a operação atinge em <span data-v="fimPositivo"></span> a <strong>meta diária</strong> de <span data-v="metaDiaria"></span>, valor necessário para cumprir 100% da meta do trimestre. No Mediano, chega a <span data-v="maxBase"></span> por dia em <span data-v="fimBase"></span> e cumpre 80%. No Negativo, o aumento é mais gradual, chega a <span data-v="maxNegativo"></span> por dia em <span data-v="fimNegativo"></span> e cumpre o mínimo de 60%. O maior valor de cada cenário é chamado de <strong>diário máximo</strong> e, após atingido, permanece constante até o fim do trimestre.</p>
-        <p>O ritmo do aumento também depende do valor investido. Valores menores podem ser aumentados com mais rapidez, enquanto valores mais altos exigem aumentos menores para preservar a estabilidade do CPL. Por isso, a progressão é dividida em três etapas, de acordo com o percentual atingido da meta diária.</p>
-        <p>Entre uma etapa e outra, a operação passa por um período de estabilização de 3 a 5 dias, sem aumento de investimento. Nesse período, são verificados o CPL, a taxa de leads únicos e o retorno do funil inicial. Com os indicadores dentro do previsto, o aumento é retomado.</p>
+        <p>O aumento é mais rápido no início e mais lento em valores altos, para preservar a estabilidade do CPL. Ao atingir 50% e 80% da meta diária, o investimento é mantido por 3 a 5 dias antes de voltar a aumentar.</p>
       </div>
       <div class="content">
-        <h3 class="subhead first">Investimento diário</h3>
-        <p class="intro">O gráfico apresenta o investimento diário ao longo do trimestre e compara os três cenários. Os pontos sobre as linhas indicam os períodos de estabilização, e as datas indicam quando cada cenário atinge o diário máximo. Os valores são exibidos ao posicionar o cursor sobre o gráfico.</p>
+        <h3 class="subhead first">Progressão dia a dia</h3>
+        <p class="intro">Selecione o cenário para ver como o investimento diário deve evoluir. O gráfico é dividido em períodos numerados: nos períodos com fundo claro, o investimento aumenta todos os dias; nos períodos com fundo cinza, ele é mantido.</p>
+        <p class="intro">A tabela abaixo do gráfico segue a mesma numeração e indica as datas, o valor diário e o aumento de cada período. Ao posicionar o cursor sobre o gráfico, são exibidos o valor e o aumento de cada dia.</p>
+        <div class="scenarios" id="scenario-buttons" role="group" aria-label="Cenário"></div>
         <div class="chart" id="ramp-chart"></div>
-
-        <h3 class="subhead">Etapas da progressão</h3>
-        <p class="intro">A tabela apresenta as três etapas de aumento e os períodos de estabilização entre elas, com o valor diário de cada etapa e as datas previstas em cada cenário.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Etapas da progressão por cenário">
-          <table class="goals stages"><thead id="stages-head"></thead><tbody id="stages-body"></tbody></table>
+        <div class="table-wrap steps-wrap" tabindex="0" role="region" aria-label="Períodos da progressão no cenário selecionado">
+          <table class="goals steps"><thead><tr><th scope="col">Período</th><th scope="col">O que fazer</th><th scope="col" class="num">Investimento diário</th><th scope="col" class="num">Aumento</th></tr></thead><tbody id="steps-body"></tbody></table>
         </div>
-        <p class="hint">O cálculo considera 4 dias de estabilização. A redução do ritmo entre as etapas é uma proposta sujeita a validação.</p>
+        <p class="hint">Nos períodos de estabilização, são verificados o CPL, a taxa de leads únicos e o retorno do funil inicial antes do aumento seguinte. O cálculo considera 4 dias por estabilização. O ritmo dos aumentos é uma proposta sujeita a validação.</p>
 
         <h3 class="subhead">Investimento por mês</h3>
         <p class="intro">A tabela apresenta quanto a operação deve investir em cada mês e no total do trimestre, por cenário. O diário inicial é o valor do primeiro dia de operação. O diário máximo é acompanhado da data em que deve ser atingido.</p>
