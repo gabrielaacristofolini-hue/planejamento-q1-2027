@@ -134,6 +134,8 @@ table.goals.stages { min-width: 940px; }
 .decisions li { grid-template-columns: 34px repeat(3, minmax(0, 1fr)); }
 .decisions h4 { font-size: 1rem; }
 .decisions p { color: var(--suave); }
+.decisions .do p { color: inherit; }
+.decisions .do p + p { margin-top: 8px; }
 .decisions .do { color: var(--grafite); font-weight: 600; }
 
 
@@ -143,7 +145,7 @@ table.goals.stages { min-width: 940px; }
 .box p + p { margin-top: 12px; }
 
 /* ---------- Progressão ---------- */
-.chart { position: relative; height: 300px; }
+.chart { position: relative; height: 340px; }
 .chart svg { display: block; }
 .chart text { font: 13px var(--fonte); fill: var(--suave); }
 .chart .grid { stroke: var(--linha); }

@@ -18,6 +18,8 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
+  // Texto com **trecho em destaque**.
+  function forte(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
   function $(id) { return document.getElementById(id); }
   function setAll(sel, text) { document.querySelectorAll(sel).forEach(function (el) { el.textContent = text; }); }
   function soma(lista, fn) { return lista.reduce(function (t, x) { return t + fn(x); }, 0); }
@@ -31,7 +33,7 @@
   function linhas(lista, campos) {
     return lista.map(function (x) {
       return '<tr><th scope="row">' + esc(x[campos[0]]) + "</th>" + campos.slice(1).map(function (k) {
-        return "<td>" + esc(x[k]) + "</td>";
+        return "<td>" + forte(x[k]) + "</td>";
       }).join("") + "</tr>";
     }).join("");
   }
@@ -63,18 +65,21 @@
     return ("0" + x.getDate()).slice(-2) + "/" + ("0" + (x.getMonth() + 1)).slice(-2);
   }
 
+  // Número do dia no trimestre (0 = primeiro dia).
+  function dia(iso) { return Math.round((new Date(iso + "T12:00:00") - new Date(plano.inicio + "T12:00:00")) / 864e5); }
+
   // Investimento de cada dia do trimestre. O aumento passa por faixas da meta diária: rápido no início, mais lento
   // nos valores altos, com dias estáveis entre uma faixa e outra.
-  // A meta diária é a mesma nos três cenários; o que muda é a data em que ela é atingida. Sem o parâmetro meta, calcula
-  // a meta diária que faz o cenário mais rápido somar exatamente o investimento meta da operação.
+  // O diário máximo é o que fecha o total do cenário (verba) no prazo (metaEm). As faixas são sempre calculadas sobre a meta
+  // diária da operação, que é o diário máximo do cenário que cumpre 100%; sem o parâmetro meta, o próprio cenário é a referência.
   function progressao(o, c, meta) {
     var r = Object.assign({}, regras, o.regras);
-    var inicio = (o.semanaInicio - 1) * 7, fim = (c.semanaMaximo - 1) * 7, alvo = o.investimento;
+    var inicio = (o.semanaInicio - 1) * 7, fim = dia(c.metaEm), alvo = o.investimento * c.verba;
 
     function montar(max) {
-      var de = o.inicioDia, etapas = [], peso = 0;
+      var ref = meta || max, de = o.inicioDia, etapas = [], peso = 0;
       r.faixas.forEach(function (f, k) {
-        var ate = f.ate * max;
+        var ate = k === r.faixas.length - 1 ? max : Math.min(max, f.ate * ref);
         if (ate <= de) return;
         etapas.push({ faixa: k, de: de, ate: ate, peso: (ate - de) / f.ritmo });
         peso += (ate - de) / f.ritmo;
@@ -98,7 +103,6 @@
       return { dias: dias, etapas: etapas, cheio: max, inicio: inicio, fim: fim };
     }
 
-    if (meta) return montar(meta);
     var min = o.inicioDia, max = o.inicioDia * 50;
     for (var n = 0; n < 60; n++) {
       var meio = (min + max) / 2;
@@ -110,13 +114,9 @@
   // Cada operação é independente: parte dos valores comuns e aceita ajustes próprios em operacoes[].cenarios.
   ops.forEach(function (o) {
     o.lista = cenarios.map(function (c) { return Object.assign({}, c, (o.cenarios || {})[c.id]); });
-    var rapido = o.lista.reduce(function (a, b) { return b.semanaMaximo < a.semanaMaximo ? b : a; });
-    o.metaDiaria = progressao(o, rapido).cheio;
-    o.lista.forEach(function (c) {
-      c.plano = progressao(o, c, o.metaDiaria);
-      c.total = soma(c.plano.dias, Number);
-      c.parte = c.total / o.investimento; // parte da meta de investimento cumprida no trimestre
-    });
+    var cheia = o.lista.reduce(function (a, b) { return b.verba > a.verba ? b : a; });
+    o.metaDiaria = progressao(o, cheia).cheio;
+    o.lista.forEach(function (c) { c.plano = progressao(o, c, o.metaDiaria); });
   });
 
   function verbaMes(dias, mes) {
@@ -141,15 +141,19 @@
   }
   function criterios(o) {
     return lista(o, "decisoes").map(function (x) {
-      return "<li><h4>" + esc(texto(o, x, "sinal")) + "</h4><p>" + esc(texto(o, x, "significa")) + '</p><p class="do">' + esc(texto(o, x, "acao")) + "</p></li>";
+      return "<li><h4>" + esc(texto(o, x, "sinal")) + "</h4><p>" + esc(texto(o, x, "significa")) + '</p><div class="do">' + texto(o, x, "acao").split("\n").map(function (p) { return "<p>" + forte(p) + "</p>"; }).join("") + "</div></li>";
     }).join("");
   }
   // Mesma perda inicial por lead: CPL × (1 - retorno mínimo) = CPL da DGEN × (1 - retorno da DGEN).
+  // Em Gmail e Discover, a receita da automação acima da referência aumenta o CPL máximo no mesmo valor.
+  function cplGmail(o, automacao) { return Math.round(o.cpl * (1 + automacao - plano.gmailAutomacao[0]) * 100 + 1e-6) / 100; }
   function cplDgen(o, retorno) { return o.cpl * (1 - regras.toleranciaFunil) / (1 - retorno); }
 
   ops.forEach(function (o) {
     var pos = o.lista[o.lista.length - 1].plano, dias = diasTotal - pos.inicio;
-    function fim(id) { return data(o.lista.filter(function (c) { return c.id === id; })[0].plano.fim); }
+    function cen(id) { return o.lista.filter(function (c) { return c.id === id; })[0].plano; }
+    function fim(id) { return data(cen(id).fim); }
+    function maximo(id) { return brl0.format(cen(id).cheio); }
     o.aba = o.nome.toLowerCase().replace(/\s+/g, "-");
     o.v = {
       mercado: o.mercado,
@@ -158,6 +162,8 @@
       custoUnico: brl2.format(o.cpl / regras.leadsUnicos),
       perda: brl2.format(o.cpl * (1 - regras.toleranciaFunil)),
       dgen50: brl2.format(cplDgen(o, 0.5)),
+      gmail20: brl2.format(cplGmail(o, 0.2)),
+      maxNegativo: maximo("negativo"), maxBase: maximo("base"),
       inicio: brl0.format(o.inicioDia),
       dataInicio: data(pos.inicio),
       metaDiaria: brl0.format(o.metaDiaria),
@@ -196,31 +202,27 @@
       return '<tr><th scope="row">' + esc(l[0]) + "</th>" + colunasCenario.map(function (c) { return "<td>" + l[1](c) + "</td>"; }).join("") + "</tr>";
     }).join("");
   }
-  function linhaRetorno(c) { return "<strong>" + esc(c.retorno) + "</strong>" + sub(esc(c.perda)); }
+  function linhaRetorno(c) { return "<strong>" + esc(c.retorno) + "</strong>"; }
 
   $("rules-head").innerHTML = cabecaCenarios;
   $("rules-body").innerHTML = linhasCenario([
     ["Retorno do funil inicial", linhaRetorno],
-    ["Meta diária atingida em", function (c) { return data((c.semanaMaximo - 1) * 7); }],
-    ["Investimento no trimestre", function (c) {
-      var p = ops.map(function (o) { return o.lista.filter(function (x) { return x.id === c.id; })[0].parte; });
-      var a = pct.format(Math.min.apply(null, p)), b = pct.format(Math.max.apply(null, p));
-      return (a === b ? a : "De " + a + " a " + b) + " da meta" + (a === b ? "" : ", conforme a operação");
-    }],
+    ["Investimento no trimestre", function (c) { return pct.format(c.verba) + " da meta da operação"; }],
+    ["Diário máximo atingido em", function (c) { return data(dia(c.metaEm)); }],
     ["Condução", function (c) { return esc(c.conducao); }]
   ], cenarios);
 
   $("speed-body").innerHTML = regras.faixas.map(function (f, k) {
-    var fim = k === regras.faixas.length - 1 ? "Manter o investimento estável até o fim do trimestre" : "Estabilização de 2 a 3 dias antes da etapa seguinte";
+    var fim = k === regras.faixas.length - 1 ? "Manter o investimento estável até o fim do trimestre" : "Estabilização de 3 a 5 dias antes da etapa seguinte";
     return '<tr><th scope="row">' + esc(f.nome) + "</th><td>" + esc(f.descricao) + "</td><td>" + fim + "</td></tr>";
   }).join("");
 
-  $("overview-head").innerHTML = '<tr><th scope="col">Operação</th><th scope="col">Objetivo</th><th scope="col" class="num">Diário inicial</th><th scope="col" class="num">Meta diária</th>' + cenarios.map(function (c) {
-    return '<th scope="col" class="num">' + esc(c.nome) + '<span class="th-sub">meta diária em</span></th>';
+  $("overview-head").innerHTML = '<tr><th scope="col">Operação</th><th scope="col" class="num">Diário inicial</th>' + cenarios.map(function (c) {
+    return '<th scope="col" class="num">' + esc(c.nome) + '<span class="th-sub">diário máximo</span></th>';
   }).join("") + "</tr>";
   $("overview-body").innerHTML = ops.map(function (o) {
-    return "<tr>" + link(o) + "<td>" + esc(o.foco) + "</td>" + num(o.v.inicio + sub("em " + o.v.dataInicio)) + num("<strong>" + o.v.metaDiaria + "</strong>") + o.lista.map(function (c) {
-      return num(data(c.plano.fim) + sub(pct.format(c.parte) + " da meta"));
+    return "<tr>" + link(o) + num(o.v.inicio + sub("em " + o.v.dataInicio)) + o.lista.map(function (c) {
+      return num(brl0.format(c.plano.cheio) + sub("em " + data(c.plano.fim)));
     }).join("") + "</tr>";
   }).join("");
 
@@ -231,13 +233,22 @@
   $("track-body").innerHTML = tabela(null, "unicosAcompanhar", camposMedida);
   $("keep-body").innerHTML = tabela(null, "unicosManter", camposCausa);
 
-  $("dgen-head").innerHTML = '<tr><th scope="col">Operação</th><th scope="col" class="num">CPL meta<span class="th-sub">com retorno de ' +
-    pct.format(regras.toleranciaFunil) + "</span></th>" + plano.dgenRetornos.map(function (r) {
-      return '<th scope="col" class="num">CPL máximo<span class="th-sub">com retorno de ' + pct.format(r) + "</span></th>";
-    }).join("") + "</tr>";
+  function colunaCpl(nome, sob) { return '<th scope="col" class="num">' + nome + '<span class="th-sub">' + sob + "</span></th>"; }
+  var retornoMeta = "retorno de " + pct.format(regras.toleranciaFunil);
+  $("dgen-head").innerHTML = '<tr><th scope="col">Operação</th>' + colunaCpl("Display", retornoMeta) + colunaCpl("Shorts", retornoMeta) + plano.dgenRetornos.map(function (r) {
+    return colunaCpl("Display ou Shorts", "retorno de " + pct.format(r));
+  }).join("") + "</tr>";
   function linhaDgen(o) {
-    return "<tr>" + nomeOp(o) + num(brl2.format(o.cpl)) + plano.dgenRetornos.map(function (r) { return num(brl2.format(cplDgen(o, r))); }).join("") + "</tr>";
+    return "<tr>" + nomeOp(o) + num(brl2.format(o.cpl)) + num(brl2.format(o.cpl * (1 - plano.shortsAbaixo))) +
+      plano.dgenRetornos.map(function (r) { return num(brl2.format(cplDgen(o, r))); }).join("") + "</tr>";
   }
+  $("gmail-head").innerHTML = '<tr><th scope="col">Operação</th>' + plano.gmailAutomacao.map(function (a, i) {
+    return colunaCpl(i ? "CPL máximo" : "CPL meta", "automação de " + pct.format(a));
+  }).join("") + "</tr>";
+  function linhaGmail(o) {
+    return "<tr>" + nomeOp(o) + plano.gmailAutomacao.map(function (a) { return num(brl2.format(cplGmail(o, a))); }).join("") + "</tr>";
+  }
+  $("gmail-body").innerHTML = ops.map(linhaGmail).join("");
   $("dgen-body").innerHTML = ops.map(linhaDgen).join("");
 
   $("stage-head").innerHTML = colunas("Operação", meses, function (m) { return esc(m.nome); });
@@ -260,8 +271,8 @@
   }
 
   function desenhar() {
-    var box = $("ramp-chart"), W = box.clientWidth, H = 300;
-    var m = { t: 48, r: 20, b: 44, l: 56 }, w = W - m.l - m.r, h = H - m.t - m.b;
+    var box = $("ramp-chart"), W = box.clientWidth, H = 340;
+    var m = { t: 24, r: 20, b: 44, l: 56 }, w = W - m.l - m.r, h = H - m.t - m.b;
     var maior = atual.metaDiaria;
     var p = passo(maior), topo = Math.ceil(maior / p) * p;
     function x(d) { return m.l + w * d / (diasTotal - 1); }
@@ -276,15 +287,15 @@
       svg += '<text x="' + x(s.ini) + '" y="' + (H - 20) + '" text-anchor="middle">' + data(s.ini) + "</text>";
     });
     atual.lista.forEach(function (c) {
-      var on = c.id === "base" ? " on" : "";
+      var on = c.verba === 1 ? " on" : "";
       var pontos = c.plano.dias.map(function (v, d) { return v ? x(d) + "," + y(v) : ""; }).filter(Boolean).join(" ");
       svg += '<polyline class="line' + on + '" points="' + pontos + '"/>' +
         c.plano.etapas.slice(0, -1).map(function (e) {
           return '<circle class="stop' + on + '" cx="' + x((c.plano.etapas[c.plano.etapas.indexOf(e) + 1].ini + e.fim) / 2) + '" cy="' + y(e.ate) + '" r="5"/>';
         }).join("") +
         '<circle class="goal' + on + '" cx="' + x(c.plano.fim) + '" cy="' + y(c.plano.cheio) + '" r="5"/>' +
-        '<text class="end' + on + '" text-anchor="middle" x="' + x(c.plano.fim) + '" y="' + (y(c.plano.cheio) - 28) + '">' + esc(c.nome) + "</text>" +
-        '<text text-anchor="middle" x="' + x(c.plano.fim) + '" y="' + (y(c.plano.cheio) - 12) + '">' + data(c.plano.fim) + "</text>";
+        '<text class="end' + on + '" text-anchor="' + (x(c.plano.fim) + 64 > W ? "end" : "middle") + '" x="' + (x(c.plano.fim) + 64 > W ? W - 4 : x(c.plano.fim)) +
+        '" y="' + (y(c.plano.cheio) - 14) + '">' + esc(c.nome) + " · " + data(c.plano.fim) + "</text>";
     });
     svg += '<g class="cursor" visibility="hidden"><line y1="' + m.t + '" y2="' + (m.t + h) + '"/></g>';
     box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Investimento diário da operação ' + esc(atual.nome) + ' nos três cenários. Os valores estão na tabela semanal.">' + svg + '</svg><div class="tip" hidden></div>';
@@ -298,7 +309,7 @@
       tip.hidden = false;
       tip.innerHTML = "<strong>" + data(i) + "</strong>" + atual.lista.slice().reverse().map(function (c) {
         var v = c.plano.dias[i];
-        return "<span><i" + (c.id === "base" ? ' class="on"' : "") + "></i>" + esc(c.nome) + "<b>" + (v ? brl0.format(v) + "/dia" : "—") + "</b></span>";
+        return "<span><i" + (c.verba === 1 ? ' class="on"' : "") + "></i>" + esc(c.nome) + "<b>" + (v ? brl0.format(v) + "/dia" : "—") + "</b></span>";
       }).join("");
       tip.style.left = Math.min(Math.max(0, x(i) + (x(i) > W / 2 ? -tip.offsetWidth - 14 : 14)), W - tip.offsetWidth) + "px";
     };
@@ -308,12 +319,12 @@
   $("scenario-head").innerHTML = cabecaCenarios;
   $("ramp-head").innerHTML = '<tr><th scope="col">Cenário</th><th scope="col" class="num">Diário inicial</th>' + meses.map(function (m) {
     return '<th scope="col" class="num">' + esc(m.nome) + "</th>";
-  }).join("") + '<th scope="col" class="num">Trimestre</th><th scope="col" class="num">Meta diária</th></tr>';
+  }).join("") + '<th scope="col" class="num">Trimestre</th><th scope="col" class="num">Diário máximo</th></tr>';
   $("stages-head").innerHTML = '<tr><th scope="col">Etapa</th><th scope="col" class="num">Investimento diário</th><th scope="col">Ritmo</th>' + cenarios.map(function (c) {
     return '<th scope="col" class="num">' + esc(c.nome) + "</th>";
   }).join("") + "</tr>";
   $("week-head").innerHTML = colunas("R$ por dia", semanas, function (s) { return data(s.ini); });
-  ["dgen-head", "stage-head", "unique-head"].forEach(function (id) { $("op-" + id).innerHTML = $(id).innerHTML; });
+  ["dgen-head", "gmail-head", "stage-head", "unique-head"].forEach(function (id) { $("op-" + id).innerHTML = $(id).innerHTML; });
 
   function mostrarOperacao(o) {
     atual = o;
@@ -334,14 +345,14 @@
     $("scenario-body").innerHTML = linhasCenario([
       ["Retorno do funil inicial", linhaRetorno],
       ["CPL", function () { return o.v.cpl; }],
-      ["Investimento no trimestre", function (c) { return "<strong>" + brl0.format(c.total) + "</strong>" + sub(pct.format(c.parte) + " da meta da operação"); }],
-      ["Leads comprados", function (c) { return int.format(o.leads * c.parte); }],
-      ["Leads únicos", function (c) { return int.format(unicos(o) * c.parte); }],
+      ["Investimento no trimestre", function (c) { return "<strong>" + brl0.format(o.investimento * c.verba) + "</strong>" + sub(pct.format(c.verba) + " da meta da operação"); }],
+      ["Leads comprados", function (c) { return int.format(o.leads * c.verba); }],
+      ["Leads únicos", function (c) { return int.format(unicos(o) * c.verba); }],
       ["Aumento do investimento diário", function (c) {
         var p = c.plano, d = p.dias;
         return "Cerca de " + pct.format(d[p.inicio + 7] / d[p.inicio] - 1) + " na primeira semana" + sub("e " + pct.format(p.cheio / d[p.fim - 7] - 1) + " na última, até " + data(p.fim));
       }],
-      ["Meta diária", function (c) { return "<strong>" + brl0.format(c.plano.cheio) + "/dia</strong>" + sub("atingida em " + data(c.plano.fim)); }],
+      ["Diário máximo", function (c) { return "<strong>" + brl0.format(c.plano.cheio) + "/dia</strong>" + sub("atingida em " + data(c.plano.fim)); }],
       ["Diretriz", function (c) { return esc(c.acao); }]
     ], o.lista);
 
@@ -356,10 +367,10 @@
       var linha = '<tr><th scope="row">' + esc(f.nome) + "</th>" + num(brl0.format(de) + " a " + brl0.format(limite(k))) + "<td>" + esc(f.descricao) + "</td>" +
         o.lista.map(function (c) {
           var e = etapa(c, k);
-          if (!e) return num("—");
+          if (!e) return num("Não atinge");
           var ultimo = seguinte(c, e) ? Math.ceil(e.fim) - 1 : c.plano.fim;
           var ini = k && e.ini !== c.plano.inicio ? Math.ceil(e.ini - estaveis) + estaveis : e.ini;
-          return num(periodo(ini, ultimo));
+          return num(periodo(ini, ultimo) + (e.ate < limite(k) - 1 ? sub("até " + brl0.format(e.ate) + "/dia") : ""));
         }).join("") + "</tr>";
       if (k === faixas.length - 1) return linha;
       return linha + '<tr class="pause"><th scope="row">Estabilização</th>' + num(brl0.format(limite(k)) + "/dia") + "<td>Sem aumento</td>" + o.lista.map(function (c) {
@@ -372,10 +383,10 @@
 
     $("ramp-body").innerHTML = o.lista.map(function (c) {
       var p = c.plano;
-      return '<tr><th scope="row">' + esc(c.nome) + sub(pct.format(c.parte) + " da meta") + "</th>" +
+      return '<tr><th scope="row">' + esc(c.nome) + sub(pct.format(c.verba) + " da meta") + "</th>" +
         num(brl0.format(o.inicioDia) + "/dia" + sub("a partir de " + data(p.inicio))) +
         meses.map(function (m, i) { return num(brl0.format(verbaMes(p.dias, i))); }).join("") +
-        num("<strong>" + brl0.format(c.total) + "</strong>" + sub(int.format(unicos(o) * c.parte) + " únicos")) +
+        num("<strong>" + brl0.format(o.investimento * c.verba) + "</strong>" + sub(int.format(unicos(o) * c.verba) + " únicos")) +
         num(brl0.format(p.cheio) + "/dia" + sub("a partir de " + data(p.fim))) + "</tr>";
     }).join("");
     $("week-body").innerHTML = o.lista.map(function (c) {
@@ -388,15 +399,15 @@
     $("op-kpis-body").innerHTML = tabela(o, "kpis", camposKpi);
     $("op-decisions").innerHTML = criterios(o);
     $("op-channels-body").innerHTML = linhas(plano.canais.map(function (c) {
-      return { canal: c.canal, papel: c.papel, teste: o.canais[c.canal] || c.teste };
+      return { canal: c.canal, papel: c.papel, teste: c.teste + (o.canais[c.canal] ? " " + o.canais[c.canal] : "") };
     }), ["canal", "papel", "teste"]);
     $("op-dgen-body").innerHTML = linhaDgen(o);
+    $("op-gmail-body").innerHTML = linhaGmail(o);
     $("op-stage-body").innerHTML = linhaEtapa(o);
     $("op-track-body").innerHTML = tabela(o, "unicosAcompanhar", camposMedida);
     $("op-keep-body").innerHTML = tabela(o, "unicosManter", camposCausa);
     $("op-unique-body").innerHTML = linhaUnico(o);
     $("op-unicos-nota").textContent = o.unicosNota || "";
-    $("op-foco").textContent = o.foco.charAt(0).toLowerCase() + o.foco.slice(1);
     $("op-lista").innerHTML = meses.map(function (m, i) {
       return '<tr><th scope="row">' + esc(m.nome) + "</th><td>" + esc(o.acoes[i]) + "</td></tr>";
     }).join("");
@@ -405,8 +416,8 @@
   // ---------- abas ----------
   // Endereços: #geral, #geral/metas, #jn-us-cc, #jn-us-cc/progressao.
   var secoes = {
-    geral: [["resumo", "Resumo"], ["metas", "Metas"], ["cenarios", "Cenários e progressão"], ["kpis", "KPIs"], ["canais", "Display e DGEN"], ["unicos", "Leads únicos"]],
-    operacao: [["cenarios", "Cenários"], ["progressao", "Progressão"], ["kpis", "KPIs"], ["canais", "Display e DGEN"], ["unicos", "Leads únicos"], ["acoes", "Ações previstas"]]
+    geral: [["metas", "Metas"], ["cenarios", "Cenários e progressão"], ["kpis", "KPIs"], ["canais", "Display e DGEN"], ["unicos", "Leads únicos"]],
+    operacao: [["metas", "Metas"], ["cenarios", "Cenários"], ["progressao", "Progressão"], ["kpis", "KPIs"], ["canais", "Display e DGEN"], ["unicos", "Leads únicos"], ["acoes", "Ações previstas"]]
   };
   var links = [], titulo = document.title, aba;
 
@@ -467,4 +478,9 @@
   window.addEventListener("scroll", marcarSecao, { passive: true });
   window.addEventListener("resize", function () { if (atual) desenhar(); marcarSecao(); });
   abrir();
+  // As fontes podem mudar a altura do texto depois da abertura: reposiciona a seção de um link direto.
+  if (document.fonts && location.hash.indexOf("/") > 0) {
+    var posicao = window.scrollY;
+    document.fonts.ready.then(function () { if (Math.abs(window.scrollY - posicao) < 2) abrir(); });
+  }
 })();

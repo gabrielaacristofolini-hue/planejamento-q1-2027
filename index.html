@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=13">
+  <link rel="stylesheet" href="assets/css/style.css?v=14">
 
-  <script src="assets/js/data.js?v=13" defer></script>
-  <script src="assets/js/app.js?v=13" defer></script>
+  <script src="assets/js/data.js?v=14" defer></script>
+  <script src="assets/js/app.js?v=14" defer></script>
 </head>
 <body>
   <header class="hero">
@@ -35,19 +35,12 @@
 
   <main class="wrap" id="conteudo">
     <div id="geral">
-    <section class="section" id="resumo" aria-labelledby="resumo-titulo">
-      <div class="side">
-        <h2 id="resumo-titulo">Resumo</h2>
-        <p>Foco em aumento de base, atingindo a meta de investimento com custo por lead estável e dentro de uma margem de perda aceitável (ainda que o objetivo seja sempre a menor perda possível).</p>
-      </div>
-    </section>
-
     <section class="section" id="metas" aria-labelledby="metas-titulo">
       <div class="side">
         <h2 id="metas-titulo">Metas</h2>
-        <p>Esta seção apresenta as metas definidas para cada operação no primeiro trimestre de 2027. Cada operação é conduzida de forma individual, e os valores de cada uma são a referência para o planejamento apresentado na respectiva aba.</p>
+        <p>Foco em aumento de base, atingindo a meta de investimento com custo por lead estável e dentro de uma margem de perda aceitável (ainda que o objetivo seja sempre a menor perda possível).</p>
         <p>O investimento meta é o valor total previsto para a compra de leads no trimestre. O investimento mínimo corresponde a <span data-piso-pct>60%</span> desse valor e representa o menor resultado aceitável para cada operação.</p>
-        <p>O CPL (custo por lead) meta é o valor médio previsto para cada lead comprado. Do total de leads, <span data-unicos-pct>80%</span> devem ser únicos, ou seja, contatos que ainda não constam na base.</p>
+        <p>O CPL (custo por lead) meta é o valor médio previsto para cada lead comprado. Do total de leads, <span data-unicos-pct>80%</span> devem ser únicos, ou seja, e-mails que ainda não constam na base.</p>
       </div>
       <div class="content">
         <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela de metas por operação">
@@ -73,27 +66,28 @@
     <section class="section" id="cenarios" aria-labelledby="cenarios-titulo">
       <div class="side">
         <h2 id="cenarios-titulo">Cenários e progressão</h2>
-        <p>O investimento de cada operação é conduzido de acordo com três cenários: Negativo, Padrão e Positivo. O critério é comum a todas, mas cada operação é avaliada individualmente e pode estar em um cenário diferente das demais.</p>
-        <p>O cenário é definido pelo retorno do <strong>funil inicial</strong>, que reúne a receita gerada no dia da compra: o ganho na queda, que é a receita do quiz e da P1, e os e-mails automáticos enviados no primeiro dia. O retorno mínimo aceitável é de <span data-tolerancia-pct>70%</span> do valor investido, o que representa uma perda inicial de até 30%.</p>
-        <p>Nos três cenários, o CPL permanece na meta. A <strong>meta diária</strong>, que é o investimento por dia a ser alcançado, também é a mesma. O que muda é a data em que ela é atingida: quanto melhor o retorno, mais cedo a operação chega a esse valor. Nenhum cenário prevê investimento acima da meta do trimestre.</p>
+        <p>O investimento de cada operação é conduzido de acordo com três cenários: Negativo, Mediano e Positivo.</p>
+        <p>O cenário é definido pelo retorno do <strong>funil inicial</strong>. O retorno mínimo aceitável é de <span data-tolerancia-pct>70%</span> do valor investido, o que representa uma perda inicial de até 30%.</p>
+        <p>A partir desse retorno, a operação está no cenário Positivo, que é a referência do planejamento e cumpre 100% da meta de investimento. Abaixo dele, a operação passa ao cenário Mediano, com 80% da meta, ou ao Negativo, com o investimento mínimo de 60%.</p>
+        <p>Nos três cenários, o CPL permanece na meta. O que muda é a velocidade do aumento e o valor diário a ser alcançado: quanto melhor o retorno, mais rápida é a progressão.</p>
       </div>
       <div class="content">
         <h3 class="subhead first">Definição dos cenários</h3>
-        <p class="intro">A tabela apresenta a faixa de retorno que define cada cenário, a data em que a meta diária é atingida e a parte da meta de investimento cumprida no trimestre. Quanto mais tarde a meta diária é atingida, menor é o total investido no período.</p>
+        <p class="intro">A tabela apresenta a faixa de retorno que define cada cenário, a parte da meta de investimento a ser cumprida no trimestre e a data em que a operação atinge o maior investimento diário previsto, chamado de diário máximo.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Definição dos cenários">
           <table class="goals compare"><thead id="rules-head"></thead><tbody id="rules-body"></tbody></table>
         </div>
         <h3 class="subhead">Etapas do aumento</h3>
-        <p class="intro">Valores menores podem ser aumentados com mais rapidez, enquanto valores mais altos exigem aumentos menores para preservar a estabilidade do CPL. Por isso, a progressão é dividida em três etapas, de acordo com o percentual atingido da meta diária da operação. Entre uma etapa e outra, há um período de estabilização de 2 a 3 dias, sem aumento de investimento, para verificar o CPL, a taxa de leads únicos e o retorno do funil inicial.</p>
+        <p class="intro">Valores menores podem ser aumentados com mais rapidez, enquanto valores mais altos exigem aumentos menores para preservar a estabilidade do CPL. Por isso, a progressão é dividida em três etapas, de acordo com o percentual atingido da meta diária, que é o investimento por dia necessário para cumprir 100% da meta da operação. Entre uma etapa e outra, há um período de estabilização de 3 a 5 dias, sem aumento de investimento, para verificar o CPL, a taxa de leads únicos e o retorno do funil inicial.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Etapas do aumento de investimento">
           <table class="goals text"><thead><tr><th scope="col">Etapa</th><th scope="col">Ritmo</th><th scope="col">Ao concluir</th></tr></thead><tbody id="speed-body"></tbody></table>
         </div>
         <h3 class="subhead">Visão por operação</h3>
-        <p class="intro">A tabela apresenta o objetivo de cada operação no trimestre, o investimento diário inicial, a meta diária e a data em que ela é atingida em cada cenário, com a parte correspondente da meta de investimento. O planejamento completo está na aba da operação.</p>
+        <p class="intro">A tabela apresenta o investimento diário inicial de cada operação e o diário máximo previsto em cada cenário, com a data em que deve ser atingido. O planejamento completo está na aba da operação.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Visão por operação">
           <table class="goals overview"><thead id="overview-head"></thead><tbody id="overview-body"></tbody></table>
         </div>
-        <p class="hint">O investimento mínimo de 60%, a meta de 100% e as faixas de retorno do funil inicial são regras já definidas. As datas de cada cenário e a redução do ritmo entre as etapas são propostas sujeitas a validação.</p>
+        <p class="hint">O retorno de 60% como limite entre os cenários Negativo e Mediano, o diário inicial e a redução do ritmo entre as etapas são propostas sujeitas a validação.</p>
       </div>
     </section>
 
@@ -101,7 +95,7 @@
       <div class="side">
         <h2 id="kpis-titulo">KPIs e critérios de decisão</h2>
         <p>Esta seção define os indicadores que serão acompanhados e como cada um influencia a decisão de aumentar ou não o investimento.</p>
-        <p>Os indicadores foram separados entre os que a compra controla e os que dependem de outras áreas, como monetização e retenção. Essa distinção evita alterar campanhas eficientes quando a queda de retorno tem origem em outra etapa do funil. Os indicadores e critérios são comuns às quatro operações, mas são avaliados separadamente em cada uma.</p>
+        <p>Os indicadores foram separados entre os que a compra controla e os que dependem de outras áreas, como monetização, retenção e tecnologia. Essa distinção evita alterar campanhas eficientes quando a redução do retorno tem origem em outra etapa do funil. Os indicadores e critérios são comuns às quatro operações, mas são avaliados separadamente em cada uma.</p>
       </div>
       <div class="content">
         <h3 class="subhead first">Indicadores acompanhados</h3>
@@ -123,8 +117,8 @@
       <div class="side">
         <h2 id="canais-titulo">Display e DGEN</h2>
         <p>Esta seção descreve a função de cada canal na compra de leads e como a DGEN será incorporada ao investimento ao longo do trimestre.</p>
-        <p>O display é o principal canal de compra. Seus anúncios são exibidos em sites e aplicativos parceiros do Google, com resultado mais estável. A DGEN (Demand Gen) é o tipo de campanha do Google Ads que inclui Gmail e Shorts. Ela permite ampliar o volume de leads, mas apresenta maior oscilação de resultado.</p>
-        <p>Por esse motivo, a conta principal é reservada às campanhas estáveis, e os testes são realizados em contas separadas. Dessa forma, uma variação nos testes não compromete o volume principal.</p>
+        <p>O display é o principal canal de compra. Seus anúncios são exibidos em sites da rede do Google, com resultado mais estável. A DGEN (Demand Gen) é um tipo de campanha do Google Ads com maior possibilidade de canais, como Gmail, Discover, YouTube e Shorts. Ela permite ampliar o volume de leads, mas apresenta maior oscilação de resultado.</p>
+        <p>Por reunir mais canais, a DGEN também permite buscar leads a um custo menor. Mesmo quando o seu retorno no funil inicial é pior que o do display, a compra pode compensar, desde que seja possível obter um volume maior de leads com CPL bem abaixo da meta.</p>
       </div>
       <div class="content">
         <h3 class="subhead first">Função dos canais</h3>
@@ -135,20 +129,28 @@
             <tbody id="channels-body"></tbody>
           </table>
         </div>
-        <h3 class="subhead">CPL máximo em DGEN</h3>
-        <p class="intro">O CPL máximo é o maior valor que pode ser pago por um lead em DGEN sem que a perda inicial seja maior do que a do display. Como o retorno da DGEN tende a ser menor, o custo por lead também precisa ser menor para compensar essa diferença.</p>
-        <p class="intro">A tabela apresenta esse limite para três níveis de retorno. Quando o CPL obtido fica abaixo do valor indicado, a compra em DGEN é vantajosa para a operação.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="CPL máximo em DGEN">
+        <p class="hint">* A princípio, não é possível medir com exatidão o volume de leads duplicados por canal.</p>
+        <h3 class="subhead">CPL máximo em display e Shorts</h3>
+        <p class="intro">O CPL máximo é o maior valor que pode ser pago por um lead sem que a perda inicial, em reais, ultrapasse a prevista na meta. Quanto menor o retorno do funil inicial, menor precisa ser o custo por lead para compensar a diferença.</p>
+        <p class="intro">Com retorno semelhante ao da meta, o display pode ter CPL igual ao da meta, e Shorts deve ficar um pouco abaixo, já que a sua função é ampliar o volume com custo menor. Com retorno inferior, a compra só é vantajosa quando o CPL fica abaixo do valor indicado.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="CPL máximo em display e Shorts">
           <table class="goals"><thead id="dgen-head"></thead><tbody id="dgen-body"></tbody></table>
         </div>
+        <h3 class="subhead">CPL máximo em Gmail e Discover</h3>
+        <p class="intro">A compra em Gmail e Discover tende a ser mais cara, mas busca leads que geram mais receita na automação de e-mail. Por isso, o CPL pode superar a meta em valor equivalente a essa receita adicional.</p>
+        <p class="intro">A tabela considera ganho na QUEDA equivalente a 60% do CPL meta e apresenta o limite de custo conforme a receita da automação, também em relação ao CPL meta. Com automação de 10%, o retorno é de 70% e o CPL máximo é o da própria meta.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="CPL máximo em Gmail e Discover">
+          <table class="goals"><thead id="gmail-head"></thead><tbody id="gmail-body"></tbody></table>
+        </div>
+        <p class="hint">A diferença de 5% entre Shorts e a meta e os níveis de receita da automação são propostas sujeitas a validação.</p>
         <div class="box">
           <h3>Exemplo de leitura</h3>
-          <p>Nos Estados Unidos, um lead de R$ 7,75 com retorno de 70% no funil inicial representa uma perda inicial de R$ 2,33. Se o retorno em DGEN for de 50%, o lead pode custar até R$ 4,65 para manter a mesma perda. O cálculo considera a mesma taxa de leads únicos nos dois canais.</p>
+          <p>Nos Estados Unidos, um lead de R$ 7,75 com retorno de 70% no funil inicial representa uma perda inicial de R$ 2,33. Se o retorno em Shorts for de 50%, o lead pode custar até R$ 4,65 para manter a mesma perda. Em Gmail e Discover, se a automação retornar o equivalente a 20% do CPL meta, em vez de 10%, o lead pode custar até R$ 8,53, pois a receita adicional cobre a diferença.</p>
           <p>A participação da DGEN também afeta a média da operação. Com 20% do investimento em DGEN e retorno de 50%, o display precisa alcançar 75% para que a operação mantenha 70%.</p>
         </div>
         <h3 class="subhead">Participação da DGEN por operação</h3>
-        <p class="intro">A DGEN será incorporada de forma gradual e em ritmo próprio para cada operação. A tabela indica a participação máxima da DGEN no investimento da operação em cada mês.</p>
-        <p class="intro">A participação só aumenta quando o CPL fica abaixo do máximo indicado na tabela anterior, a taxa de leads únicos é igual ou superior à do display e a operação mantém 70% de retorno no funil inicial. Em caso de queda, a DGEN é a primeira a ser reduzida.</p>
+        <p class="intro">A DGEN será incorporada de forma gradual e em ritmo próprio para cada operação. A tabela indica a participação prevista da DGEN no investimento da operação em cada mês, com limite de 30% em março.</p>
+        <p class="intro">A participação só aumenta quando o CPL fica abaixo do máximo indicado para cada canal, a taxa de leads únicos permanece na meta e a operação mantém 70% de retorno no funil inicial. Se o retorno da operação diminuir, a DGEN é a primeira a ser reduzida.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Participação da DGEN por operação e mês">
           <table class="goals"><thead id="stage-head"></thead><tbody id="stage-body"></tbody></table>
         </div>
@@ -159,13 +161,13 @@
     <section class="section" id="unicos" aria-labelledby="unicos-titulo">
       <div class="side">
         <h2 id="unicos-titulo">Leads únicos</h2>
-        <p>Lead único é o contato que ainda não consta na base. É esse contato que amplia a base e gera receita adicional nos e-mails. Quando um contato já existente é comprado novamente, o valor é investido sem que a base cresça.</p>
+        <p>Lead único é o e-mail que ainda não consta na base. É esse e-mail que amplia a base e gera receita adicional na automação e na retenção. Quando um e-mail já existente é comprado novamente, o valor é investido sem que a base cresça.</p>
         <p>Por isso, o CPL não deve ser analisado isoladamente: quanto maior a duplicidade, maior o custo real de cada lead novo. A meta é que <span data-unicos-pct>80%</span> dos leads comprados sejam únicos.</p>
-        <p>Esta seção apresenta como acompanhar essa taxa, qual é o impacto de uma queda no custo e quais ações contribuem para mantê-la.</p>
+        <p>Esta seção apresenta como acompanhar essa taxa, quanto o custo aumenta quando ela diminui e quais ações contribuem para mantê-la.</p>
       </div>
       <div class="content">
         <h3 class="subhead first">Acompanhamento diário</h3>
-        <p class="intro">Três indicadores devem ser verificados todos os dias. A análise precisa ser feita por operação, campanha e canal, já que a média geral pode ocultar campanhas com alta duplicidade. O sinal de alerta indica quando é necessário investigar a causa.</p>
+        <p class="intro">Três indicadores devem ser verificados todos os dias. A análise precisa ser feita por operação e campanha, e também por canal quando houver dados, já que a média geral pode ocultar campanhas com alta duplicidade. O sinal de alerta indica quando é necessário investigar a causa.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Indicadores de leads únicos">
           <table class="goals text">
             <thead><tr><th scope="col">Indicador</th><th scope="col">Cálculo</th><th scope="col">Sinal de alerta</th></tr></thead>
@@ -192,10 +194,10 @@
     </div>
 
     <div id="operacao" hidden>
-    <section class="section op-top" id="op-topo" aria-labelledby="op-titulo">
+    <section class="section op-top" id="op-metas" aria-labelledby="op-titulo">
       <div class="side">
         <h2 id="op-titulo"><span data-op></span> · <span data-v="mercado"></span></h2>
-        <p>Planejamento individual da operação para o primeiro trimestre de 2027. Os valores, os cenários e as ações desta aba se aplicam somente à <span data-op></span>.</p>
+        <p>Foco em aumento de base, atingindo a meta de investimento com custo por lead estável e dentro de uma margem de perda aceitável (ainda que o objetivo seja sempre a menor perda possível).</p>
       </div>
       <dl class="facts" id="op-facts"></dl>
       <p class="hint" id="op-nota"></p>
@@ -204,9 +206,8 @@
     <section class="section" id="op-cenarios" aria-labelledby="op-cenarios-titulo">
       <div class="side">
         <h2 id="op-cenarios-titulo">Cenários</h2>
-        <p>Os cenários indicam como o investimento da operação será conduzido de acordo com o resultado obtido ao longo do trimestre. Nos três, o CPL permanece na meta de <span data-v="cpl"></span>, por ser o indicador controlado pela compra. O que diferencia os cenários é o retorno do funil inicial, que depende também de monetização e e-mail e determina a velocidade do aumento de investimento. A meta diária é a mesma em todos: quanto melhor o retorno, mais cedo ela é atingida.</p>
-        <p>O <strong>funil inicial</strong> reúne a receita gerada no dia da compra. Ela é composta pelo ganho na queda, que é a receita do quiz e da P1, e pelos e-mails automáticos enviados no primeiro dia.</p>
-        <p>Abaixo de 70% de retorno, a operação está no cenário Negativo, em que a perda ultrapassa o limite aceitável. Entre 70% e 80%, está no cenário Padrão, em que a perda é aceitável. Acima de 80%, está no cenário Positivo, que permite a progressão mais rápida do investimento.</p>
+        <p>Os cenários indicam como o investimento da operação será conduzido de acordo com o resultado obtido ao longo do trimestre. Nos três, o CPL permanece na meta de <span data-v="cpl"></span>, por ser o indicador controlado pela compra. O que diferencia os cenários é o retorno do <strong>funil inicial</strong>, que depende também de monetização e retenção e determina quanto será investido e a velocidade do aumento.</p>
+        <p>A partir de 70% de retorno, a operação está no cenário Positivo, que é a referência do planejamento e cumpre 100% da meta de investimento. Entre 60% e 70%, está no cenário Mediano, com 80% da meta. Abaixo de 60%, está no cenário Negativo, com o investimento mínimo de 60%.</p>
         <p>A avaliação é semanal, com base na média dos últimos 7 dias.</p>
       </div>
       <div class="content">
@@ -215,21 +216,21 @@
         <div class="table-wrap" tabindex="0" role="region" aria-label="Cenários da operação">
           <table class="goals compare"><thead id="scenario-head"></thead><tbody id="scenario-body"></tbody></table>
         </div>
-        <p class="hint">O investimento mínimo de 60%, a meta de 100% e as faixas de retorno do funil inicial são regras já definidas. As datas de cada cenário e as diretrizes são propostas sujeitas a validação.</p>
+        <p class="hint">O retorno de 60% como limite entre os cenários Negativo e Mediano e as diretrizes são propostas sujeitas a validação.</p>
       </div>
     </section>
 
     <section class="section" id="op-progressao" aria-labelledby="op-progressao-titulo">
       <div class="side">
         <h2 id="op-progressao-titulo">Progressão do investimento</h2>
-        <p>A progressão define quanto a operação deve investir por dia, semana a semana, para atingir a sua <strong>meta diária</strong>, de <span data-v="metaDiaria"></span>. Os três cenários partem de <span data-v="inicio"></span> por dia em <span data-v="dataInicio"></span>. Quanto melhor o retorno do funil inicial, mais rápida é a progressão.</p>
-        <p>A meta diária é a mesma nos três cenários, e o que muda é a data em que ela é atingida. No Positivo, a operação chega a esse valor em <span data-v="fimPositivo"></span> e, mantendo-o até o fim do trimestre, cumpre exatamente o investimento meta, sem ultrapassá-lo. No Padrão, em que a perda está dentro do limite aceitável, a meta diária é atingida em <span data-v="fimBase"></span>. No Negativo, em que a perda está acima do limite, o aumento é mais gradual e se estende até <span data-v="fimNegativo"></span>. Como a meta diária é atingida mais tarde nesses dois cenários, o total investido no trimestre é menor.</p>
+        <p>A progressão define quanto a operação deve investir por dia, semana a semana, para cumprir o investimento previsto em cada cenário. Os três cenários partem de <span data-v="inicio"></span> por dia em <span data-v="dataInicio"></span>. Quanto melhor o retorno do funil inicial, mais rápida é a progressão.</p>
+        <p>No cenário Positivo, a operação atinge em <span data-v="fimPositivo"></span> a <strong>meta diária</strong> de <span data-v="metaDiaria"></span>, valor necessário para cumprir 100% da meta do trimestre. No Mediano, chega a <span data-v="maxBase"></span> por dia em <span data-v="fimBase"></span> e cumpre 80%. No Negativo, o aumento é mais gradual, chega a <span data-v="maxNegativo"></span> por dia em <span data-v="fimNegativo"></span> e cumpre o mínimo de 60%. O maior valor de cada cenário é chamado de <strong>diário máximo</strong> e, após atingido, permanece constante até o fim do trimestre.</p>
         <p>O ritmo do aumento também depende do valor investido. Valores menores podem ser aumentados com mais rapidez, enquanto valores mais altos exigem aumentos menores para preservar a estabilidade do CPL. Por isso, a progressão é dividida em três etapas, de acordo com o percentual atingido da meta diária.</p>
-        <p>Entre uma etapa e outra, a operação passa por um período de estabilização de 2 a 3 dias, sem aumento de investimento. Nesse período, são verificados o CPL, a taxa de leads únicos e o retorno do funil inicial. Com os indicadores dentro do previsto, o aumento é retomado.</p>
+        <p>Entre uma etapa e outra, a operação passa por um período de estabilização de 3 a 5 dias, sem aumento de investimento. Nesse período, são verificados o CPL, a taxa de leads únicos e o retorno do funil inicial. Com os indicadores dentro do previsto, o aumento é retomado.</p>
       </div>
       <div class="content">
         <h3 class="subhead first">Investimento diário</h3>
-        <p class="intro">O gráfico apresenta o investimento diário ao longo do trimestre e compara os três cenários. Os pontos sobre as linhas indicam os períodos de estabilização, e as datas no topo indicam quando a meta diária é atingida. Os valores são exibidos ao posicionar o cursor sobre o gráfico.</p>
+        <p class="intro">O gráfico apresenta o investimento diário ao longo do trimestre e compara os três cenários. Os pontos sobre as linhas indicam os períodos de estabilização, e as datas indicam quando cada cenário atinge o diário máximo. Os valores são exibidos ao posicionar o cursor sobre o gráfico.</p>
         <div class="chart" id="ramp-chart"></div>
 
         <h3 class="subhead">Etapas da progressão</h3>
@@ -237,10 +238,10 @@
         <div class="table-wrap" tabindex="0" role="region" aria-label="Etapas da progressão por cenário">
           <table class="goals stages"><thead id="stages-head"></thead><tbody id="stages-body"></tbody></table>
         </div>
-        <p class="hint">O cálculo considera 3 dias de estabilização. A redução do ritmo entre as etapas é uma proposta sujeita a validação.</p>
+        <p class="hint">O cálculo considera 4 dias de estabilização. A redução do ritmo entre as etapas é uma proposta sujeita a validação.</p>
 
         <h3 class="subhead">Investimento por mês</h3>
-        <p class="intro">A tabela apresenta quanto a operação deve investir em cada mês e no total do trimestre, por cenário. O diário inicial é o valor do primeiro dia de operação. A meta diária é acompanhada da data em que deve ser atingida.</p>
+        <p class="intro">A tabela apresenta quanto a operação deve investir em cada mês e no total do trimestre, por cenário. O diário inicial é o valor do primeiro dia de operação. O diário máximo é acompanhado da data em que deve ser atingido.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Investimento por mês e cenário">
           <table class="goals"><thead id="ramp-head"></thead><tbody id="ramp-body"></tbody></table>
         </div>
@@ -258,7 +259,7 @@
       <div class="side">
         <h2 id="op-kpis-titulo">KPIs e critérios de decisão</h2>
         <p>Esta seção define os indicadores que serão acompanhados e como cada um influencia a decisão de aumentar ou não o investimento.</p>
-        <p>Os indicadores foram separados entre os que a compra controla e os que dependem de outras áreas, como monetização e retenção. Essa distinção evita alterar campanhas eficientes quando a queda de retorno tem origem em outra etapa do funil. Os valores de referência são os da <span data-op></span>.</p>
+        <p>Os indicadores foram separados entre os que a compra controla e os que dependem de outras áreas, como monetização, retenção e tecnologia. Essa distinção evita alterar campanhas eficientes quando a redução do retorno tem origem em outra etapa do funil. Os valores de referência são os da <span data-op></span>.</p>
       </div>
       <div class="content">
         <h3 class="subhead first">Indicadores acompanhados</h3>
@@ -280,8 +281,8 @@
       <div class="side">
         <h2 id="op-canais-titulo">Display e DGEN</h2>
         <p>Esta seção descreve a função de cada canal na <span data-op></span> e como a DGEN será incorporada ao investimento da operação ao longo do trimestre.</p>
-        <p>O display é o formato de anúncios exibidos em sites e aplicativos parceiros do Google, com resultado mais estável. A DGEN (Demand Gen) é o tipo de campanha do Google Ads que inclui Gmail e Shorts. Ela permite ampliar o volume de leads, mas apresenta maior oscilação de resultado.</p>
-        <p>Por esse motivo, a conta principal é reservada às campanhas estáveis, e os testes são realizados em contas separadas. Dessa forma, uma variação nos testes não compromete o volume principal.</p>
+        <p>O display é o formato de anúncios exibidos em sites da rede do Google, com resultado mais estável. A DGEN (Demand Gen) é um tipo de campanha do Google Ads com maior possibilidade de canais, como Gmail, Discover, YouTube e Shorts. Ela permite ampliar o volume de leads, mas apresenta maior oscilação de resultado.</p>
+        <p>Por reunir mais canais, a DGEN também permite buscar leads a um custo menor. Mesmo quando o seu retorno no funil inicial é pior que o do display, a compra pode compensar, desde que seja possível obter um volume maior de leads com CPL bem abaixo da meta.</p>
       </div>
       <div class="content">
         <h3 class="subhead first">Função dos canais</h3>
@@ -292,20 +293,28 @@
             <tbody id="op-channels-body"></tbody>
           </table>
         </div>
-        <h3 class="subhead">CPL máximo em DGEN</h3>
-        <p class="intro">O CPL máximo é o maior valor que pode ser pago por um lead em DGEN sem que a perda inicial seja maior do que a do display. Como o retorno da DGEN tende a ser menor, o custo por lead também precisa ser menor para compensar essa diferença.</p>
-        <p class="intro">A tabela apresenta esse limite para três níveis de retorno. Quando o CPL obtido fica abaixo do valor indicado, a compra em DGEN é vantajosa para a operação.</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="CPL máximo em DGEN">
+        <p class="hint">* A princípio, não é possível medir com exatidão o volume de leads duplicados por canal.</p>
+        <h3 class="subhead">CPL máximo em display e Shorts</h3>
+        <p class="intro">O CPL máximo é o maior valor que pode ser pago por um lead sem que a perda inicial, em reais, ultrapasse a prevista na meta. Quanto menor o retorno do funil inicial, menor precisa ser o custo por lead para compensar a diferença.</p>
+        <p class="intro">Com retorno semelhante ao da meta, o display pode ter CPL igual ao da meta, e Shorts deve ficar um pouco abaixo, já que a sua função é ampliar o volume com custo menor. Com retorno inferior, a compra só é vantajosa quando o CPL fica abaixo do valor indicado.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="CPL máximo em display e Shorts">
           <table class="goals"><thead id="op-dgen-head"></thead><tbody id="op-dgen-body"></tbody></table>
         </div>
+        <h3 class="subhead">CPL máximo em Gmail e Discover</h3>
+        <p class="intro">A compra em Gmail e Discover tende a ser mais cara, mas busca leads que geram mais receita na automação de e-mail. Por isso, o CPL pode superar a meta em valor equivalente a essa receita adicional.</p>
+        <p class="intro">A tabela considera ganho na QUEDA equivalente a 60% do CPL meta e apresenta o limite de custo conforme a receita da automação, também em relação ao CPL meta. Com automação de 10%, o retorno é de 70% e o CPL máximo é o da própria meta.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="CPL máximo em Gmail e Discover">
+          <table class="goals"><thead id="op-gmail-head"></thead><tbody id="op-gmail-body"></tbody></table>
+        </div>
+        <p class="hint">A diferença de 5% entre Shorts e a meta e os níveis de receita da automação são propostas sujeitas a validação.</p>
         <div class="box">
           <h3>Exemplo de leitura</h3>
-          <p>Um lead de <span data-v="cpl"></span> com retorno de 70% no funil inicial representa uma perda inicial de <span data-v="perda"></span>. Se o retorno em DGEN for de 50%, o lead pode custar até <span data-v="dgen50"></span> para manter a mesma perda. O cálculo considera a mesma taxa de leads únicos nos dois canais.</p>
+          <p>Um lead de <span data-v="cpl"></span> com retorno de 70% no funil inicial representa uma perda inicial de <span data-v="perda"></span>. Se o retorno em Shorts for de 50%, o lead pode custar até <span data-v="dgen50"></span> para manter a mesma perda. Em Gmail e Discover, se a automação retornar o equivalente a 20% do CPL meta, em vez de 10%, o lead pode custar até <span data-v="gmail20"></span>, pois a receita adicional cobre a diferença.</p>
           <p>A participação da DGEN também afeta a média da operação. Com 20% do investimento em DGEN e retorno de 50%, o display precisa alcançar 75% para que a operação mantenha 70%.</p>
         </div>
         <h3 class="subhead">Participação da DGEN por mês</h3>
-        <p class="intro">A DGEN será incorporada de forma gradual ao investimento da operação. A tabela indica a participação máxima prevista em cada mês.</p>
-        <p class="intro">A participação só aumenta quando o CPL fica abaixo do máximo indicado na tabela anterior, a taxa de leads únicos é igual ou superior à do display e a operação mantém 70% de retorno no funil inicial. Em caso de queda, a DGEN é a primeira a ser reduzida.</p>
+        <p class="intro">A DGEN será incorporada de forma gradual ao investimento da operação. A tabela indica a participação prevista em cada mês, com limite de 30% em março.</p>
+        <p class="intro">A participação só aumenta quando o CPL fica abaixo do máximo indicado para cada canal, a taxa de leads únicos permanece na meta e a operação mantém 70% de retorno no funil inicial. Se o retorno da operação diminuir, a DGEN é a primeira a ser reduzida.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Participação da DGEN por mês">
           <table class="goals"><thead id="op-stage-head"></thead><tbody id="op-stage-body"></tbody></table>
         </div>
@@ -316,14 +325,14 @@
     <section class="section" id="op-unicos" aria-labelledby="op-unicos-titulo">
       <div class="side">
         <h2 id="op-unicos-titulo">Leads únicos</h2>
-        <p>Lead único é o contato que ainda não consta na base. É esse contato que amplia a base e gera receita adicional nos e-mails. Quando um contato já existente é comprado novamente, o valor é investido sem que a base cresça.</p>
+        <p>Lead único é o e-mail que ainda não consta na base. É esse e-mail que amplia a base e gera receita adicional na automação e na retenção. Quando um e-mail já existente é comprado novamente, o valor é investido sem que a base cresça.</p>
         <p>Por isso, o CPL não deve ser analisado isoladamente: quanto maior a duplicidade, maior o custo real de cada lead novo. A meta é que <span data-unicos-pct>80%</span> dos leads comprados sejam únicos.</p>
-        <p>Esta seção apresenta como acompanhar essa taxa, qual é o impacto de uma queda no custo e quais ações contribuem para mantê-la.</p>
+        <p>Esta seção apresenta como acompanhar essa taxa, quanto o custo aumenta quando ela diminui e quais ações contribuem para mantê-la.</p>
         <p id="op-unicos-nota"></p>
       </div>
       <div class="content">
         <h3 class="subhead first">Acompanhamento diário</h3>
-        <p class="intro">Três indicadores devem ser verificados todos os dias. A análise precisa ser feita por campanha e canal, já que a média geral pode ocultar campanhas com alta duplicidade. O sinal de alerta indica quando é necessário investigar a causa.</p>
+        <p class="intro">Três indicadores devem ser verificados todos os dias. A análise precisa ser feita por campanha, e também por canal quando houver dados, já que a média geral pode ocultar campanhas com alta duplicidade. O sinal de alerta indica quando é necessário investigar a causa.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Indicadores de leads únicos">
           <table class="goals text">
             <thead><tr><th scope="col">Indicador</th><th scope="col">Cálculo</th><th scope="col">Sinal de alerta</th></tr></thead>
@@ -350,10 +359,10 @@
     <section class="section" id="op-acoes" aria-labelledby="op-acoes-titulo">
       <div class="side">
         <h2 id="op-acoes-titulo">Ações previstas</h2>
-        <p>Esta seção apresenta o objetivo da operação no trimestre e as ações previstas para cada mês. As ações acompanham a progressão do investimento e devem ser ajustadas de acordo com o cenário em que a operação se encontra.</p>
+        <p>Esta seção apresenta as ações previstas para a operação em cada mês do trimestre. As ações acompanham a progressão do investimento e devem ser ajustadas de acordo com o cenário em que a operação se encontra.</p>
       </div>
       <div class="content">
-        <h3 class="subhead first">Objetivo: <span id="op-foco"></span></h3>
+        <h3 class="subhead first">Ações por mês</h3>
         <p class="intro">A tabela apresenta a principal frente de trabalho de cada mês.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Ações previstas por mês">
           <table class="goals text"><thead><tr><th scope="col">Mês</th><th scope="col">Ações</th></tr></thead><tbody id="op-lista"></tbody></table>
