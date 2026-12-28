@@ -18,6 +18,8 @@ favicon.ico             favicon padrão (16, 32 e 48 px)
 
 ## Atualizar o planejamento
 
+A página tem uma aba geral e uma aba para cada operação (`#geral`, `#jn-us-cc`, `#jn-de-cc`, `#mg-br-cc`, `#jn-au-cc`). As abas das operações usam o mesmo modelo, preenchido com os dados de cada uma em `operacoes[]`. Para mudar só uma operação, altere os campos dela; o que não estiver nela vem da parte comum.
+
 Edite `assets/js/data.js`: números e textos saem desse arquivo, e totais, cenários e limites são calculados.
 
 Ao mudar `app.js`, `data.js` ou `style.css`, aumente o `?v=` das três referências em `index.html`, para o navegador não misturar versões em cache.
